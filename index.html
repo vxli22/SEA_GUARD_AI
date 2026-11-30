@@ -156,9 +156,16 @@
                     </div>
                 </div>
 
-                <p class="camera-note" data-ar="تنبيه: هذا مشهد تجريبي مع مربع توضيحي فقط. لا يوجد بث كاميرا حقيقي أو كشف فعلي في هذا العرض." data-en="Note: This is a demo scene with a sample detection box only. No real camera stream or live AI detection is active.">
-                    تنبيه: هذا مشهد تجريبي مع مربع توضيحي فقط. لا يوجد بث كاميرا حقيقي أو كشف فعلي في هذا العرض.
-                </p>
+                <form id="detectForm" class="detect-form">
+                    <label for="imageInput" data-ar="اختر صورة بحر لتحليلها بالنموذج الحقيقي" data-en="Choose a sea image for real AI analysis">اختر صورة بحر لتحليلها بالنموذج الحقيقي</label>
+                    <input id="imageInput" name="image" type="file" accept="image/jpeg,image/png,image/webp" required>
+                    <button class="primary-btn" id="analyzeBtn" type="submit" data-ar="تحليل الصورة بالذكاء الاصطناعي" data-en="Analyze with AI">تحليل الصورة بالذكاء الاصطناعي</button>
+                </form>
+                <p id="detectMessage" class="camera-note" aria-live="polite" data-ar="الكاميرا أعلاه مشهد تجريبي. اختر صورة لإرسالها إلى نموذج YOLO الحقيقي." data-en="The camera above is a demo scene. Choose an image to send to the real YOLO model.">الكاميرا أعلاه مشهد تجريبي. اختر صورة لإرسالها إلى نموذج YOLO الحقيقي.</p>
+                <div class="analysis-result">
+                    <canvas id="resultCanvas" hidden></canvas>
+                    <ul id="results" class="detection-results"></ul>
+                </div>
             </div>
 
             <!-- Sensor Dashboard -->
