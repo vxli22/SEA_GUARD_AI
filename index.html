@@ -107,11 +107,14 @@
                         <h3 data-ar="موقع المراقبة" data-en="Monitoring Location">موقع المراقبة</h3>
                         <span class="demo-tag" data-ar="عرض توضيحي" data-en="DEMO">عرض توضيحي</span>
                     </div>
-                    <div class="map-placeholder">
+                    <div class="map-placeholder gps-map-box">
                         <div class="map-pin">📍</div>
-                        <h3 data-ar="خريطة الموقع" data-en="Location Map">خريطة الموقع</h3>
-                        <p data-ar="سيظهر موقع السفينة هنا عند ربط GPS." data-en="The vessel location will appear here when GPS is connected.">سيظهر موقع السفينة هنا عند ربط GPS.</p>
-                        <span data-ar="GPS غير متصل" data-en="GPS Not Connected">GPS غير متصل</span>
+                        <h3 data-ar="موقع الجهاز الحالي" data-en="Current Device Location">موقع الجهاز الحالي</h3>
+                        <p id="gpsStatus" aria-live="polite" data-ar="اضغط لتحديد موقعك الحالي عبر GPS الجهاز." data-en="Tap to get your current device GPS location.">اضغط لتحديد موقعك الحالي عبر GPS الجهاز.</p>
+                        <button type="button" class="primary-btn" id="getLocationBtn" data-ar="تحديد موقعي الآن" data-en="Get My Location">تحديد موقعي الآن</button>
+                        <div id="gpsCoordinates" class="gps-coordinates" hidden></div>
+                        <iframe id="gpsMap" title="GPS location map" loading="lazy" hidden></iframe>
+                        <span id="gpsBadge" data-ar="بانتظار تحديد الموقع" data-en="Waiting for location">بانتظار تحديد الموقع</span>
                     </div>
                 </div>
 
