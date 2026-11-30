@@ -1,11 +1,52 @@
 
 // =====================================
-// SEA GUARD AI - Supabase Sensors
+// SEA GUARD AI - Complete Frontend
+// Supabase + YOLO + GPS + Arabic/English
 // =====================================
 
-const SUPABASE_URL = "https://rxqabdaoqqrhfpeklvck.supabase.co";
+// YOLO Backend (Google Colab / ngrok)
+const BACKEND_URL = "https://dealt-postal-giddy.ngrok-free.dev";
 
+// Supabase Database
+const SUPABASE_URL = "https://rxqabdaoqqrhfpeklvck.supabase.co";
 const SUPABASE_KEY = "sb_publishable_luzFlnKSzkIuvKSXqVqbKg_87ZEzc_W";
+
+// =====================================
+// Language Settings
+// =====================================
+
+let lang = "ar";
+
+function applyLanguage() {
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+
+  document.querySelectorAll("[data-ar][data-en]").forEach((el) => {
+    el.innerHTML = el.dataset[lang];
+  });
+
+  const langBtn = document.getElementById("langBtn");
+
+  if (langBtn) {
+    langBtn.textContent = lang === "ar" ? "EN" : "AR";
+  }
+}
+
+const langBtn = document.getElementById("langBtn");
+
+if (langBtn) {
+  langBtn.addEventListener("click", () => {
+    lang = lang === "ar" ? "en" : "ar";
+    applyLanguage();
+    refreshSensors();
+  });
+}
+
+applyLanguage();
+
+// =====================================
+// Supabase - Sensor Readings
+// =====================================
 
 async function refreshSensors() {
   const status = document.getElementById("connectionStatus");
@@ -25,39 +66,43 @@ async function refreshSensors() {
     );
 
     if (!response.ok) {
-      throw new Error("Supabase connection failed: " + response.status);
+      throw new Error("Supabase error: " + response.status);
     }
 
     const rows = await response.json();
 
-    if (!rows.length) {
-      if (status) {
-        status.textContent = lang === "ar" ? "متصل - لا توجد بيانات" : "Connected - No data";
-        status.classList.remove("error");
-        status.classList.add("connected");
-      }
+    if (status) {
+      status.textContent = lang === "ar" ? "متصل" : "Connected";
+      status.classList.add("connected");
+      status.classList.remove("error");
+    }
 
+    if (!rows.length) {
       if (message) {
         message.textContent = lang === "ar"
           ? "قاعدة البيانات متصلة، بانتظار قراءات الحساسات."
           : "Database connected. Waiting for sensor readings.";
       }
+
       return;
     }
 
     const data = rows[0];
 
-    document.getElementById("tdsValue").textContent =
-      data.tds_ppm ?? "--";
+    const fields = {
+      tds_ppm: "tdsValue",
+      turbidity_ntu: "turbidityValue",
+      temperature_c: "temperatureValue",
+      ph: "phValue"
+    };
 
-    document.getElementById("turbidityValue").textContent =
-      data.turbidity_ntu ?? "--";
+    Object.entries(fields).forEach(([key, id]) => {
+      const element = document.getElementById(id);
 
-    document.getElementById("temperatureValue").textContent =
-      data.temperature_c ?? "--";
-
-    document.getElementById("phValue").textContent =
-      data.ph ?? "--";
+      if (element) {
+        element.textContent = data[key] ?? "--";
+      }
+    });
 
     const updated = document.getElementById("lastUpdate");
 
@@ -67,12 +112,6 @@ async function refreshSensors() {
             lang === "ar" ? "ar-SA" : "en-US"
           )
         : "--";
-    }
-
-    if (status) {
-      status.textContent = lang === "ar" ? "متصل" : "Connected";
-      status.classList.remove("error");
-      status.classList.add("connected");
     }
 
     if (message) {
@@ -86,8 +125,8 @@ async function refreshSensors() {
 
     if (status) {
       status.textContent = lang === "ar" ? "غير متصل" : "Not connected";
-      status.classList.remove("connected");
       status.classList.add("error");
+      status.classList.remove("connected");
     }
 
     if (message) {
@@ -98,5 +137,233 @@ async function refreshSensors() {
   }
 }
 
+// تحديث القراءات كل 10 ثوانٍ
 refreshSensors();
 setInterval(refreshSensors, 10000);
+
+// =====================================
+// YOLO - Image Detection
+// =====================================
+
+const detectForm = document.getElementById("detectForm");
+
+if (detectForm) {
+  detectForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    const input = document.getElementById("imageInput");
+    const file = input && input.files ? input.files[0] : null;
+
+    const message = document.getElementById("detectMessage");
+    const canvas = document.getElementById("resultCanvas");
+    const list = document.getElementById("results");
+    const button = document.getElementById("analyzeBtn");
+
+    if (!file) return;
+
+    message.textContent = lang === "ar"
+      ? "جارٍ تحليل الصورة..."
+      : "Analyzing image...";
+
+    list.innerHTML = "";
+    canvas.hidden = true;
+    button.disabled = true;
+
+    try {
+      const formData = new FormData();
+      formData.append("image", file);
+
+      const response = await fetch(BACKEND_URL + "/detect", {
+        method: "POST",
+        headers: {
+          "ngrok-skip-browser-warning": "true"
+        },
+        body: formData
+      });
+
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        throw new Error(data.error || "AI request failed");
+      }
+
+      const image = new Image();
+      const objectUrl = URL.createObjectURL(file);
+
+      image.onload = () => {
+        const maxWidth = 1000;
+        const scale = Math.min(1, maxWidth / image.naturalWidth);
+
+        canvas.width = Math.round(image.naturalWidth * scale);
+        canvas.height = Math.round(image.naturalHeight * scale);
+
+        const ctx = canvas.getContext("2d");
+
+        ctx.drawImage(
+          image,
+          0,
+          0,
+          canvas.width,
+          canvas.height
+        );
+
+        data.detections.forEach((item) => {
+          const [x1, y1, x2, y2] = item.box;
+
+          const sx = canvas.width / image.naturalWidth;
+          const sy = canvas.height / image.naturalHeight;
+
+          const x = x1 * sx;
+          const y = y1 * sy;
+          const width = (x2 - x1) * sx;
+          const height = (y2 - y1) * sy;
+
+          ctx.lineWidth = Math.max(2, canvas.width / 400);
+          ctx.strokeStyle = "#b9ff5b";
+          ctx.strokeRect(x, y, width, height);
+
+          const label = `LITTER ${(item.confidence * 100).toFixed(1)}%`;
+
+          ctx.font = "bold 14px Arial";
+
+          const labelWidth = ctx.measureText(label).width + 12;
+
+          ctx.fillStyle = "#b9ff5b";
+          ctx.fillRect(
+            x,
+            Math.max(0, y - 24),
+            labelWidth,
+            24
+          );
+
+          ctx.fillStyle = "#173c2a";
+
+          ctx.fillText(
+            label,
+            x + 6,
+            Math.max(17, y - 7)
+          );
+
+          const li = document.createElement("li");
+
+          li.textContent =
+            `${item.class} — ${(item.confidence * 100).toFixed(1)}%`;
+
+          list.appendChild(li);
+        });
+
+        canvas.hidden = false;
+        URL.revokeObjectURL(objectUrl);
+
+        message.textContent = lang === "ar"
+          ? `اكتمل التحليل: تم اكتشاف ${data.count} من النفايات`
+          : `Analysis complete: ${data.count} litter item(s) detected`;
+      };
+
+      image.onerror = () => {
+        URL.revokeObjectURL(objectUrl);
+
+        message.textContent = lang === "ar"
+          ? "تعذر عرض الصورة."
+          : "Could not display the selected image.";
+      };
+
+      image.src = objectUrl;
+
+    } catch (error) {
+      console.error("YOLO error:", error);
+
+      message.textContent =
+        (lang === "ar" ? "تعذر التحليل: " : "Analysis failed: ") +
+        error.message;
+
+    } finally {
+      button.disabled = false;
+    }
+  });
+}
+
+// =====================================
+// GPS - Device Location
+// =====================================
+
+const getLocationBtn = document.getElementById("getLocationBtn");
+
+if (getLocationBtn) {
+  getLocationBtn.addEventListener("click", () => {
+    const status = document.getElementById("gpsStatus");
+    const coords = document.getElementById("gpsCoordinates");
+    const map = document.getElementById("gpsMap");
+    const badge = document.getElementById("gpsBadge");
+
+    if (!navigator.geolocation) {
+      status.textContent = lang === "ar"
+        ? "المتصفح لا يدعم تحديد الموقع."
+        : "Geolocation is not supported.";
+
+      return;
+    }
+
+    status.textContent = lang === "ar"
+      ? "جارٍ طلب إذن الموقع..."
+      : "Requesting location permission...";
+
+    getLocationBtn.disabled = true;
+
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        const latitude = position.coords.latitude;
+        const longitude = position.coords.longitude;
+        const accuracy = Math.round(position.coords.accuracy);
+
+        coords.hidden = false;
+
+        coords.textContent = lang === "ar"
+          ? `خط العرض: ${latitude.toFixed(6)} | خط الطول: ${longitude.toFixed(6)} | دقة تقريبية: ${accuracy} متر`
+          : `Lat: ${latitude.toFixed(6)} | Lon: ${longitude.toFixed(6)} | Accuracy: ${accuracy} m`;
+
+        map.src =
+          `https://www.openstreetmap.org/export/embed.html?bbox=${longitude - 0.01}%2C${latitude - 0.01}%2C${longitude + 0.01}%2C${latitude + 0.01}&layer=mapnik&marker=${latitude}%2C${longitude}`;
+
+        map.hidden = false;
+
+        badge.textContent = lang === "ar"
+          ? "تم تحديد موقع الجهاز"
+          : "Device location acquired";
+
+        status.textContent = lang === "ar"
+          ? "تم تحديد الموقع بنجاح."
+          : "Location acquired successfully.";
+
+        getLocationBtn.disabled = false;
+      },
+
+      (error) => {
+        const messages = lang === "ar"
+          ? {
+              1: "رفضت إذن الموقع. اسمح للموقع بالوصول إلى موقع الجهاز من إعدادات المتصفح.",
+              2: "تعذر تحديد الموقع. تحقق من GPS أو اتصال الجهاز.",
+              3: "انتهت مهلة تحديد الموقع. حاول مرة أخرى."
+            }
+          : {
+              1: "Location permission was denied.",
+              2: "Unable to determine location.",
+              3: "Location request timed out. Try again."
+            };
+
+        status.textContent = messages[error.code] ||
+          (lang === "ar"
+            ? "حدث خطأ أثناء تحديد الموقع."
+            : "An error occurred while getting location.");
+
+        getLocationBtn.disabled = false;
+      },
+
+      {
+        enableHighAccuracy: true,
+        timeout: 15000,
+        maximumAge: 10000
+      }
+    );
+  });
+}
