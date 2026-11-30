@@ -1,18 +1,144 @@
-const translations = {
-  ar:{tagline:"نظام ذكي لمراقبة البيئة البحرية",welcome:"حماية البحار تبدأ بالذكاء الاصطناعي",intro:"اكتشف النفايات البحرية وتابع مؤشرات جودة المياه من لوحة واحدة.",sensors:"قراءات الحساسات",turbidity:"العكارة",temperature:"درجة الحرارة",detect:"تحليل صورة بحرية",analyze:"تحليل الصورة",classes:"الفئات المستهدفة",modelNote:"يلزم وضع ملف best.pt بعد تدريب النموذج لتفعيل الكشف.",footer:"مشروع مراقبة البيئة البحرية"},
-  en:{tagline:"Smart marine environment monitoring",welcome:"Protecting oceans with artificial intelligence",intro:"Detect marine litter and monitor water quality in one dashboard.",sensors:"Sensor readings",turbidity:"Turbidity",temperature:"Temperature",detect:"Analyze a marine image",analyze:"Analyze image",classes:"Target classes",modelNote:"Add your trained best.pt model to enable detection.",footer:"Marine environment monitoring project"}
-};
-let lang="ar";
-document.getElementById("langBtn").onclick=()=>{lang=lang==="ar"?"en":"ar";document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";document.getElementById("langBtn").textContent=lang==="ar"?"EN":"AR";document.querySelectorAll("[data-i18n]").forEach(el=>el.textContent=translations[lang][el.dataset.i18n]);};
-async function refreshSensors(){try{const r=await fetch("/api/sensors");const d=await r.json();for(const k of ["ph","tds","turbidity","temperature"])document.getElementById(k).textContent=d[k]??"—";document.getElementById("sensorTime").textContent=d.updated_at||"—";}catch(e){}}
-refreshSensors();setInterval(refreshSensors,5000);
-document.getElementById("detectForm").addEventListener("submit",async e=>{
- e.preventDefault();const file=document.getElementById("imageInput").files[0];if(!file)return;
- const msg=document.getElementById("detectMessage"),list=document.getElementById("results"),preview=document.getElementById("preview");
- preview.src=URL.createObjectURL(file);preview.hidden=false;list.innerHTML="";msg.textContent=lang==="ar"?"جارٍ التحليل...":"Analyzing...";
- const form=new FormData();form.append("image",file);
- try{const r=await fetch("/api/detect",{method:"POST",body:form});const d=await r.json();if(!r.ok)throw new Error(d.error||"Request failed");
- d.detections.forEach(x=>{const li=document.createElement("li");li.textContent=`${x.class} — ${(x.confidence*100).toFixed(1)}%`;list.appendChild(li);});
- msg.textContent=lang==="ar"?`تم العثور على ${d.detections.length} اكتشاف`:`${d.detections.length} detections found`;
- }catch(err){msg.textContent=err.message;}
-});
+// SEA GUARD AI - Frontend
+// Colab/ngrok backend URL (temporary; changes when the Colab tunnel restarts)
+const BACKEND_URL = "https://dealt-postal-giddy.ngrok-free.dev";
+
+let lang = "ar";
+
+function applyLanguage() {
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+  document.querySelectorAll("[data-ar][data-en]").forEach((el) => {
+    el.innerHTML = el.dataset[lang];
+  });
+  const langBtn = document.getElementById("langBtn");
+  if (langBtn) langBtn.textContent = lang === "ar" ? "EN" : "AR";
+}
+
+const langBtn = document.getElementById("langBtn");
+if (langBtn) {
+  langBtn.addEventListener("click", () => {
+    lang = lang === "ar" ? "en" : "ar";
+    applyLanguage();
+  });
+}
+applyLanguage();
+
+// Sensor readings remain separate from the temporary Colab AI endpoint.
+async function refreshSensors() {
+  try {
+    const response = await fetch("/api/sensors");
+    if (!response.ok) return;
+    const data = await response.json();
+    const fields = {
+      ph: "phValue",
+      tds: "tdsValue",
+      turbidity: "turbidityValue",
+      temperature: "temperatureValue"
+    };
+    Object.entries(fields).forEach(([key, id]) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = data[key] ?? "--";
+    });
+    const updated = document.getElementById("lastUpdate");
+    if (updated) updated.textContent = data.updated_at || "--";
+    const status = document.getElementById("connectionStatus");
+    if (status) {
+      status.textContent = lang === "ar" ? "متصل" : "Connected";
+      status.classList.add("connected");
+      status.classList.remove("error");
+    }
+  } catch (error) {
+    const status = document.getElementById("connectionStatus");
+    if (status) {
+      status.textContent = lang === "ar" ? "غير متصل" : "Not connected";
+      status.classList.add("error");
+      status.classList.remove("connected");
+    }
+  }
+}
+refreshSensors();
+setInterval(refreshSensors, 10000);
+
+// Send an uploaded image to the trained YOLO model running in Colab.
+const detectForm = document.getElementById("detectForm");
+if (detectForm) {
+  detectForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    const input = document.getElementById("imageInput");
+    const file = input && input.files ? input.files[0] : null;
+    const message = document.getElementById("detectMessage");
+    const canvas = document.getElementById("resultCanvas");
+    const list = document.getElementById("results");
+    const button = document.getElementById("analyzeBtn");
+    if (!file) return;
+
+    message.textContent = lang === "ar" ? "جارٍ تحليل الصورة..." : "Analyzing image...";
+    list.innerHTML = "";
+    canvas.hidden = true;
+    button.disabled = true;
+
+    try {
+      const formData = new FormData();
+      formData.append("image", file);
+
+      const response = await fetch(BACKEND_URL + "/detect", {
+        method: "POST",
+        headers: { "ngrok-skip-browser-warning": "true" },
+        body: formData
+      });
+
+      const data = await response.json();
+      if (!response.ok || !data.success) {
+        throw new Error(data.error || "AI request failed");
+      }
+
+      const image = new Image();
+      const objectUrl = URL.createObjectURL(file);
+      image.onload = () => {
+        const maxWidth = 1000;
+        const scale = Math.min(1, maxWidth / image.naturalWidth);
+        canvas.width = Math.round(image.naturalWidth * scale);
+        canvas.height = Math.round(image.naturalHeight * scale);
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+
+        data.detections.forEach((item) => {
+          const [x1, y1, x2, y2] = item.box;
+          const sx = canvas.width / image.naturalWidth;
+          const sy = canvas.height / image.naturalHeight;
+          const x = x1 * sx, y = y1 * sy;
+          const width = (x2 - x1) * sx, height = (y2 - y1) * sy;
+          ctx.lineWidth = Math.max(2, canvas.width / 400);
+          ctx.strokeStyle = "#b9ff5b";
+          ctx.strokeRect(x, y, width, height);
+          const label = `LITTER ${(item.confidence * 100).toFixed(1)}%`;
+          ctx.font = "bold 14px Arial";
+          const labelWidth = ctx.measureText(label).width + 12;
+          ctx.fillStyle = "#b9ff5b";
+          ctx.fillRect(x, Math.max(0, y - 24), labelWidth, 24);
+          ctx.fillStyle = "#173c2a";
+          ctx.fillText(label, x + 6, Math.max(17, y - 7));
+          const li = document.createElement("li");
+          li.textContent = `${item.class} — ${(item.confidence * 100).toFixed(1)}%`;
+          list.appendChild(li);
+        });
+
+        canvas.hidden = false;
+        URL.revokeObjectURL(objectUrl);
+        message.textContent = lang === "ar"
+          ? `اكتمل التحليل: تم اكتشاف ${data.count} من النفايات`
+          : `Analysis complete: ${data.count} litter item(s) detected`;
+      };
+      image.onerror = () => {
+        URL.revokeObjectURL(objectUrl);
+        throw new Error("Could not display the selected image");
+      };
+      image.src = objectUrl;
+    } catch (error) {
+      message.textContent = (lang === "ar" ? "تعذر التحليل: " : "Analysis failed: ") + error.message;
+    } finally {
+      button.disabled = false;
+    }
+  });
+}
