@@ -142,3 +142,50 @@ if (detectForm) {
     }
   });
 }
+
+
+// Device GPS: browser location permission is required (HTTPS on GitHub Pages).
+const getLocationBtn = document.getElementById("getLocationBtn");
+if (getLocationBtn) {
+  getLocationBtn.addEventListener("click", () => {
+    const status = document.getElementById("gpsStatus");
+    const coords = document.getElementById("gpsCoordinates");
+    const map = document.getElementById("gpsMap");
+    const badge = document.getElementById("gpsBadge");
+
+    if (!navigator.geolocation) {
+      status.textContent = lang === "ar" ? "المتصفح لا يدعم تحديد الموقع." : "Geolocation is not supported by this browser.";
+      return;
+    }
+
+    status.textContent = lang === "ar" ? "جارٍ طلب إذن الموقع..." : "Requesting location permission...";
+    getLocationBtn.disabled = true;
+
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        const latitude = position.coords.latitude;
+        const longitude = position.coords.longitude;
+        const accuracy = Math.round(position.coords.accuracy);
+
+        coords.hidden = false;
+        coords.textContent = lang === "ar"
+          ? `خط العرض: ${latitude.toFixed(6)} | خط الطول: ${longitude.toFixed(6)} | دقة تقريبية: ${accuracy} متر`
+          : `Lat: ${latitude.toFixed(6)} | Lon: ${longitude.toFixed(6)} | Approx. accuracy: ${accuracy} m`;
+
+        map.src = `https://www.openstreetmap.org/export/embed.html?bbox=${longitude - 0.01}%2C${latitude - 0.01}%2C${longitude + 0.01}%2C${latitude + 0.01}&layer=mapnik&marker=${latitude}%2C${longitude}`;
+        map.hidden = false;
+        badge.textContent = lang === "ar" ? "تم تحديد موقع الجهاز" : "Device location acquired";
+        status.textContent = lang === "ar" ? "تم تحديد الموقع بنجاح." : "Location acquired successfully.";
+        getLocationBtn.disabled = false;
+      },
+      (error) => {
+        const messages = lang === "ar"
+          ? { 1: "رفضت إذن الموقع. اسمح للموقع بالوصول إلى موقع الجهاز من إعدادات المتصفح.", 2: "تعذر تحديد الموقع. تحقق من GPS أو اتصال الجهاز.", 3: "انتهت مهلة تحديد الموقع. حاول مرة أخرى." }
+          : { 1: "Location permission was denied. Allow location access in browser settings.", 2: "Unable to determine location. Check device location services or connection.", 3: "Location request timed out. Please try again." };
+        status.textContent = messages[error.code] || (lang === "ar" ? "حدث خطأ أثناء تحديد الموقع." : "An error occurred while getting location.");
+        getLocationBtn.disabled = false;
+      },
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 10000 }
+    );
+  });
+}
