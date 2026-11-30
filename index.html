@@ -4,144 +4,276 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SEA GUARD AI</title>
+    <meta name="description" content="SEA GUARD AI - منصة ذكية لمراقبة وحماية البيئة البحرية">
+    <title>SEA GUARD AI | حماية المحيطات</title>
 
     <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet"
-    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 </head>
 
 <body>
 
-<header class="header">
-    <div class="logo">🌊 SEA GUARD AI</div>
+<header class="navbar">
+    <a href="#home" class="logo">
+        <span class="logo-icon">🌊</span>
+        <span>SEA GUARD <b>AI</b></span>
+    </a>
 
     <nav>
         <a href="#home" data-ar="الرئيسية" data-en="Home">الرئيسية</a>
-        <a href="#location" data-ar="الموقع" data-en="Location">الموقع</a>
-        <a href="#sensors" data-ar="الحساسات" data-en="Sensors">الحساسات</a>
-        <a href="#detections" data-ar="الاكتشافات" data-en="Detections">الاكتشافات</a>
+        <a href="#services" data-ar="خدماتنا" data-en="Services">خدماتنا</a>
+        <a href="#monitoring" data-ar="المراقبة البحرية" data-en="Marine Monitoring">المراقبة البحرية</a>
+        <a href="#contact" data-ar="تواصل معنا" data-en="Contact Us">تواصل معنا</a>
     </nav>
 
-    <button id="languageBtn">EN</button>
+    <button id="langBtn" class="lang-btn" type="button">EN</button>
 </header>
 
 <main>
-    <section class="hero" id="home">
-        <div class="hero-content">
-            <span class="tag">SMART OCEAN MONITORING</span>
 
-            <h1 data-ar="نحمي بحارنا بالذكاء الاصطناعي"
-                data-en="Protecting Our Oceans with AI">
-                نحمي بحارنا بالذكاء الاصطناعي
+    <!-- الصفحة الرئيسية -->
+    <section class="hero" id="home">
+
+        <div class="hero-content">
+            <span class="tag" data-ar="نحو مستقبل بحري مستدام"
+                  data-en="TOWARDS A SUSTAINABLE OCEAN">
+                نحو مستقبل بحري مستدام
+            </span>
+
+            <h1 data-ar="معاً نحو محيطات<br><span>أكثر نقاءً</span>"
+                data-en="Together Towards<br><span>Cleaner Oceans</span>">
+                معاً نحو محيطات<br><span>أكثر نقاءً</span>
             </h1>
 
-            <p data-ar="منصة ذكية لمراقبة التلوث البحري واكتشاف النفايات باستخدام تقنيات الذكاء الاصطناعي."
-               data-en="An intelligent platform for monitoring marine pollution and detecting waste using artificial intelligence.">
-                منصة ذكية لمراقبة التلوث البحري واكتشاف النفايات باستخدام تقنيات الذكاء الاصطناعي.
+            <p data-ar="منصة ذكية لمراقبة التلوث البحري باستخدام الذكاء الاصطناعي والتقنيات الحديثة، من أجل بيئة بحرية أكثر أماناً."
+               data-en="A smart platform for marine pollution monitoring using artificial intelligence and modern technologies for safer oceans.">
+                منصة ذكية لمراقبة التلوث البحري باستخدام الذكاء الاصطناعي والتقنيات الحديثة، من أجل بيئة بحرية أكثر أماناً.
             </p>
 
-            <a href="#location" class="main-btn"
-               data-ar="ابدأ المراقبة"
-               data-en="Start Monitoring">ابدأ المراقبة</a>
+            <div class="hero-buttons">
+                <a href="#monitoring" class="primary-btn"
+                   data-ar="ابدأ المراقبة ←"
+                   data-en="Start Monitoring →">ابدأ المراقبة ←</a>
+
+                <a href="#services" class="secondary-btn"
+                   data-ar="اكتشف خدماتنا"
+                   data-en="Explore Services">اكتشف خدماتنا</a>
+            </div>
+
+            <div class="hero-stats">
+                <div>
+                    <strong>AI</strong>
+                    <small data-ar="تحليل ذكي" data-en="Smart Analysis">تحليل ذكي</small>
+                </div>
+
+                <div>
+                    <strong>24/7</strong>
+                    <small data-ar="مراقبة مستمرة" data-en="Continuous Monitoring">مراقبة مستمرة</small>
+                </div>
+
+                <div>
+                    <strong>GPS</strong>
+                    <small data-ar="تحديد المواقع" data-en="Location Tracking">تحديد المواقع</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="hero-image">
+            <div class="image-caption">
+                <span class="live-dot"></span>
+                <strong>SEA GUARD AI</strong>
+                <small data-ar="نحمي بحارنا لمستقبل أفضل"
+                       data-en="Protecting oceans for a better future">
+                    نحمي بحارنا لمستقبل أفضل
+                </small>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- الخدمات -->
+    <section class="services section" id="services">
+
+        <div class="section-heading">
+            <span class="tag" data-ar="حلولنا البحرية" data-en="OUR MARINE SOLUTIONS">حلولنا البحرية</span>
+
+            <h2 data-ar="خدمات ذكية لحماية البحار"
+                data-en="Smart Services for Ocean Protection">
+                خدمات ذكية لحماية البحار
+            </h2>
+
+            <p data-ar="حلول متطورة تساعد على مراقبة البيئة البحرية وتحليل بياناتها."
+               data-en="Advanced solutions for monitoring and analyzing marine environments.">
+                حلول متطورة تساعد على مراقبة البيئة البحرية وتحليل بياناتها.
+            </p>
+        </div>
+
+        <div class="services-grid">
+
+            <article class="service-card">
+                <div class="service-icon">🤖</div>
+                <h3 data-ar="كشف النفايات بالذكاء الاصطناعي"
+                    data-en="AI Waste Detection">
+                    كشف النفايات بالذكاء الاصطناعي
+                </h3>
+                <p data-ar="تحليل صور البحر واكتشاف النفايات والأجسام الملوثة."
+                   data-en="Analyze ocean images and detect waste and polluted objects.">
+                    تحليل صور البحر واكتشاف النفايات والأجسام الملوثة.
+                </p>
+            </article>
+
+            <article class="service-card">
+                <div class="service-icon">💧</div>
+                <h3 data-ar="مراقبة جودة المياه"
+                    data-en="Water Quality Monitoring">
+                    مراقبة جودة المياه
+                </h3>
+                <p data-ar="متابعة مؤشرات جودة المياه باستخدام الحساسات الذكية."
+                   data-en="Monitor water quality indicators using smart sensors.">
+                    متابعة مؤشرات جودة المياه باستخدام الحساسات الذكية.
+                </p>
+            </article>
+
+            <article class="service-card">
+                <div class="service-icon">📍</div>
+                <h3 data-ar="تحديد مواقع التلوث"
+                    data-en="Pollution Location Tracking">
+                    تحديد مواقع التلوث
+                </h3>
+                <p data-ar="تحديد المواقع الجغرافية لمناطق رصد التلوث."
+                   data-en="Identify geographical locations of detected pollution.">
+                    تحديد المواقع الجغرافية لمناطق رصد التلوث.
+                </p>
+            </article>
+
+            <article class="service-card">
+                <div class="service-icon">📊</div>
+                <h3 data-ar="تحليل البيانات والتقارير"
+                    data-en="Data Analysis & Reports">
+                    تحليل البيانات والتقارير
+                </h3>
+                <p data-ar="عرض نتائج التحليل والبيانات بطريقة واضحة ومنظمة."
+                   data-en="Present analysis results and data in a clear, organized way.">
+                    عرض نتائج التحليل والبيانات بطريقة واضحة ومنظمة.
+                </p>
+            </article>
+
         </div>
     </section>
 
-    <section class="stats">
-        <div class="stat-card">
-            <span>◎</span>
-            <h2>128</h2>
-            <p data-ar="إجمالي الاكتشافات" data-en="Total Detections">إجمالي الاكتشافات</p>
+    <!-- المراقبة البحرية -->
+    <section class="monitoring section" id="monitoring">
+
+        <div class="section-heading">
+            <span class="tag" data-ar="المراقبة البحرية" data-en="MARINE MONITORING">المراقبة البحرية</span>
+
+            <h2 data-ar="راقب البحار من مكان واحد"
+                data-en="Monitor Oceans From One Place">
+                راقب البحار من مكان واحد
+            </h2>
+
+            <p data-ar="واجهة توضيحية لمواقع رصد التلوث البحري."
+               data-en="An illustrative view of marine pollution monitoring locations.">
+                واجهة توضيحية لمواقع رصد التلوث البحري.
+            </p>
         </div>
 
-        <div class="stat-card">
-            <span>!</span>
-            <h2>06</h2>
-            <p data-ar="تنبيهات التلوث" data-en="Pollution Alerts">تنبيهات التلوث</p>
-        </div>
+        <div class="monitoring-grid">
 
-        <div class="stat-card">
-            <span>⌁</span>
-            <h2 data-ar="غير متصلة" data-en="Offline">غير متصلة</h2>
-            <p data-ar="حالة الحساسات" data-en="Sensor Status">حالة الحساسات</p>
+            <div class="map-panel">
+                <div class="map-label">
+                    <span>📍</span>
+                    <strong data-ar="خريطة مواقع الرصد"
+                            data-en="Monitoring Locations">
+                        خريطة مواقع الرصد
+                    </strong>
+                </div>
+
+                <div class="map-placeholder">
+                    <span class="map-pin pin-one">●</span>
+                    <span class="map-pin pin-two">●</span>
+                    <span class="map-pin pin-three">●</span>
+                    <div class="map-center">
+                        <span>🌍</span>
+                        <p data-ar="خريطة توضيحية"
+                           data-en="Illustrative Map">خريطة توضيحية</p>
+                    </div>
+                </div>
+
+                <small class="map-note"
+                       data-ar="الخريطة توضيحية وليست بيانات مواقع مباشرة."
+                       data-en="Illustrative map, not live location data.">
+                    الخريطة توضيحية وليست بيانات مواقع مباشرة.
+                </small>
+            </div>
+
+            <div class="monitoring-info">
+                <span class="tag" data-ar="مراقبة ذكية" data-en="SMART MONITORING">مراقبة ذكية</span>
+
+                <h2 data-ar="تقنية من أجل بحار أنظف"
+                    data-en="Technology for Cleaner Oceans">
+                    تقنية من أجل بحار أنظف
+                </h2>
+
+                <p data-ar="نجمع بين تحليل الصور والبيانات البيئية للمساعدة في متابعة حالة البيئة البحرية."
+                   data-en="We combine image analysis and environmental data to help monitor marine conditions.">
+                    نجمع بين تحليل الصور والبيانات البيئية للمساعدة في متابعة حالة البيئة البحرية.
+                </p>
+
+                <a href="#services" class="primary-btn"
+                   data-ar="استكشف الخدمات ←"
+                   data-en="Explore Services →">
+                    استكشف الخدمات ←
+                </a>
+            </div>
+
         </div>
     </section>
 
-    <section class="section" id="location">
-        <h2 data-ar="الموقع الجغرافي" data-en="Geographic Location">الموقع الجغرافي</h2>
-        <p data-ar="حدد موقعك الحالي لعرضه على الخريطة."
-           data-en="Locate yourself and display your position on the map.">
-           حدد موقعك الحالي لعرضه على الخريطة.
-        </p>
-
-        <button class="main-btn" id="gpsBtn"
-                data-ar="تحديد موقعي GPS"
-                data-en="Locate Me GPS">
-            تحديد موقعي GPS
-        </button>
-
-        <p id="gpsStatus">بانتظار تحديد الموقع</p>
-
-        <div id="map"></div>
-        <p id="coordinates"></p>
-    </section>
-
-    <section class="section" id="sensors">
-        <h2 data-ar="قراءات الحساسات" data-en="Sensor Readings">قراءات الحساسات</h2>
-
-        <div class="sensor-grid">
-            <div class="sensor-card">
-                <h3>TDS</h3>
-                <p data-ar="المواد الصلبة الذائبة" data-en="Dissolved Solids">المواد الصلبة الذائبة</p>
-                <strong>— ppm</strong>
-            </div>
-
-            <div class="sensor-card">
-                <h3>NTU</h3>
-                <p data-ar="عكارة المياه" data-en="Water Turbidity">عكارة المياه</p>
-                <strong>— NTU</strong>
-            </div>
-
-            <div class="sensor-card">
-                <h3>°C</h3>
-                <p data-ar="درجة الحرارة" data-en="Temperature">درجة الحرارة</p>
-                <strong>— °C</strong>
-            </div>
-
-            <div class="sensor-card">
-                <h3>pH</h3>
-                <p data-ar="الرقم الهيدروجيني" data-en="pH Level">الرقم الهيدروجيني</p>
-                <strong>—</strong>
-            </div>
-        </div>
-    </section>
-
-    <section class="section" id="detections">
-        <h2 data-ar="اكتشافات الذكاء الاصطناعي"
-            data-en="AI Detections">
-            اكتشافات الذكاء الاصطناعي
+    <!-- رسالة ختامية -->
+    <section class="mission">
+        <span>🌊</span>
+        <h2 data-ar="معاً نحمي بحارنا"
+            data-en="Together, We Protect Our Oceans">
+            معاً نحمي بحارنا
         </h2>
+        <p data-ar="مستقبل بحري أكثر نقاءً يبدأ بالوعي والتقنية."
+           data-en="A cleaner marine future starts with awareness and technology.">
+            مستقبل بحري أكثر نقاءً يبدأ بالوعي والتقنية.
+        </p>
+    </section>
 
-        <div class="empty">
-            <span>◎</span>
-            <h3 data-ar="بانتظار نتائج YOLO"
-                data-en="Waiting for YOLO Results">
-                بانتظار نتائج YOLO
-            </h3>
-            <p data-ar="ستظهر نتائج اكتشاف النفايات هنا بعد ربط النموذج."
-               data-en="Pollution detection results will appear here after model integration.">
-               ستظهر نتائج اكتشاف النفايات هنا بعد ربط النموذج.
+    <!-- التواصل -->
+    <section class="contact section" id="contact">
+        <div class="section-heading">
+            <span class="tag" data-ar="تواصل معنا" data-en="CONTACT US">تواصل معنا</span>
+            <h2 data-ar="نسعد بتواصلكم"
+                data-en="We Would Love to Hear From You">
+                نسعد بتواصلكم
+            </h2>
+            <p data-ar="للاستفسارات والتعاون، يمكنكم التواصل معنا."
+               data-en="For inquiries and collaboration, get in touch with us.">
+                للاستفسارات والتعاون، يمكنكم التواصل معنا.
             </p>
         </div>
     </section>
+
 </main>
 
 <footer>
-    <p>© 2026 SEA GUARD AI | حماية البحار تبدأ بنا 🌊</p>
+    <a href="#home" class="logo">
+        <span class="logo-icon">🌊</span>
+        <span>SEA GUARD <b>AI</b></span>
+    </a>
+
+    <p>© 2026 SEA GUARD AI. All Rights Reserved.</p>
+
+    <a href="#home" class="back-top"
+       data-ar="العودة للأعلى ↑"
+       data-en="Back to Top ↑">العودة للأعلى ↑</a>
 </footer>
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="app.js"></script>
-
 </body>
 </html>
