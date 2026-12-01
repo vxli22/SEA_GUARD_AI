@@ -4,8 +4,8 @@
 // Supabase + YOLO + GPS + Arabic/English
 // =====================================
 
-// YOLO Backend (Render)
-const BACKEND_URL = "https://sea-guard-ai.onrender.com";
+// YOLO Backend (Modal) - رابط الخدمة المنشورة
+const BACKEND_URL = "https://vxli22--sea-guard-ai-api.us-east.modal.run";
 
 // Supabase Database
 const SUPABASE_URL = "https://rxqabdaoqqrhfpeklvck.supabase.co";
@@ -142,7 +142,7 @@ refreshSensors();
 setInterval(refreshSensors, 10000);
 
 // =====================================
-// YOLO - Image Detection
+// YOLO - Image Detection (Modal)
 // =====================================
 
 const detectForm = document.getElementById("detectForm");
@@ -173,7 +173,8 @@ if (detectForm) {
       const formData = new FormData();
       formData.append("image", file);
 
-      const response = await fetch(BACKEND_URL + "/api/detect", {
+      // إرسال الصورة إلى Modal
+      const response = await fetch(BACKEND_URL + "/detect", {
         method: "POST",
         body: formData
       });
@@ -184,14 +185,21 @@ if (detectForm) {
       try {
         data = JSON.parse(responseText);
       } catch {
-        const preview = responseText.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim().slice(0, 180);
+        const preview = responseText
+          .replace(/<[^>]*>/g, " ")
+          .replace(/\s+/g, " ")
+          .trim()
+          .slice(0, 180);
+
         throw new Error(
           `الخادم أعاد صفحة بدل JSON (HTTP ${response.status}). ${preview || "استجابة فارغة"}`
         );
       }
 
       if (!response.ok || !data.ok) {
-        throw new Error(data.error || `HTTP ${response.status}: AI request failed`);
+        throw new Error(
+          data.detail || data.error || `HTTP ${response.status}: AI request failed`
+        );
       }
 
       const image = new Image();
@@ -214,8 +222,10 @@ if (detectForm) {
           canvas.height
         );
 
-        data.detections.forEach((item) => {
+        (data.detections || []).forEach((item) => {
           const [x1, y1, x2, y2] = item.xyxy || item.box;
+
+          if (!item.xyxy && !item.box) return;
 
           const sx = canvas.width / image.naturalWidth;
           const sy = canvas.height / image.naturalHeight;
@@ -262,9 +272,11 @@ if (detectForm) {
         canvas.hidden = false;
         URL.revokeObjectURL(objectUrl);
 
+        const count = data.count ?? (data.detections || []).length;
+
         message.textContent = lang === "ar"
-          ? `اكتمل التحليل: تم اكتشاف ${data.count ?? data.detections.length} من النفايات`
-          : `Analysis complete: ${data.count ?? data.detections.length} item(s) detected`;
+          ? `اكتمل التحليل: تم اكتشاف ${count} من النفايات`
+          : `Analysis complete: ${count} item(s) detected`;
       };
 
       image.onerror = () => {
