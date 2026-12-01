@@ -3,6 +3,11 @@ from pathlib import Path
 from datetime import datetime, timezone
 import os
 
+# تقليل استهلاك الخيوط والذاكرة على الاستضافة محدودة الموارد
+os.environ.setdefault("OMP_NUM_THREADS", "1")
+os.environ.setdefault("MKL_NUM_THREADS", "1")
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
+
 from flask import Flask, jsonify, request, send_from_directory
 from werkzeug.utils import secure_filename
 
@@ -25,6 +30,18 @@ sensor_state = {
 }
 
 ALLOWED = {".jpg", ".jpeg", ".png", ".webp"}
+
+# تحميل النموذج مرة واحدة وإعادة استخدامه بدل تحميله مع كل صورة
+_model = None
+
+def get_model():
+    global _model
+    if _model is None:
+        import torch
+        torch.set_num_threads(1)
+        from ultralytics import YOLO
+        _model = YOLO(str(MODEL_PATH))
+    return _model
 
 
 @app.get("/")
@@ -88,10 +105,17 @@ def detect():
         }), 503
 
     try:
-        from ultralytics import YOLO
-
-        model = YOLO(str(MODEL_PATH))
-        result = model.predict(str(saved), conf=0.25, verbose=False)[0]
+        model = get_model()
+        # حجم 320 يقلل الذاكرة المطلوبة أثناء التحليل على Render المجاني
+        result = model.predict(
+            source=str(saved),
+            conf=0.25,
+            imgsz=320,
+            max_det=15,
+            device="cpu",
+            save=False,
+            verbose=False
+        )[0]
 
         detections = []
 
@@ -106,12 +130,10 @@ def detect():
                 ]
             })
 
-        result.save(filename=str(UPLOADS / f"detected_{filename}"))
-
         return jsonify({
             "ok": True,
             "detections": detections,
-            "image_url": f"/uploads/detected_{filename}",
+            "count": len(detections),
             "model_ready": True
         })
 
