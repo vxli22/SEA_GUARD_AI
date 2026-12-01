@@ -178,10 +178,20 @@ if (detectForm) {
         body: formData
       });
 
-      const data = await response.json();
+      const responseText = await response.text();
+      let data;
+
+      try {
+        data = JSON.parse(responseText);
+      } catch {
+        const preview = responseText.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim().slice(0, 180);
+        throw new Error(
+          `الخادم أعاد صفحة بدل JSON (HTTP ${response.status}). ${preview || "استجابة فارغة"}`
+        );
+      }
 
       if (!response.ok || !data.ok) {
-        throw new Error(data.error || "AI request failed");
+        throw new Error(data.error || `HTTP ${response.status}: AI request failed`);
       }
 
       const image = new Image();
