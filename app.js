@@ -4,7 +4,7 @@
 // Supabase + YOLO + GPS + Arabic/English
 // =====================================
 
-// YOLO Backend (Google Colab / ngrok)
+// YOLO Backend (Render)
 const BACKEND_URL = "https://sea-guard-ai.onrender.com";
 
 // Supabase Database
@@ -175,9 +175,6 @@ if (detectForm) {
 
       const response = await fetch(BACKEND_URL + "/api/detect", {
         method: "POST",
-        headers: {
-          "ngrok-skip-browser-warning": "true"
-        },
         body: formData
       });
 
