@@ -5,7 +5,7 @@
 // =====================================
 
 // YOLO Backend (Google Colab / ngrok)
-const BACKEND_URL = "https://dealt-postal-giddy.ngrok-free.dev";
+const BACKEND_URL = "https://sea-guard-ai.onrender.com";
 
 // Supabase Database
 const SUPABASE_URL = "https://rxqabdaoqqrhfpeklvck.supabase.co";
@@ -173,7 +173,7 @@ if (detectForm) {
       const formData = new FormData();
       formData.append("image", file);
 
-      const response = await fetch(BACKEND_URL + "/detect", {
+      const response = await fetch(BACKEND_URL + "/api/detect", {
         method: "POST",
         headers: {
           "ngrok-skip-browser-warning": "true"
@@ -183,7 +183,7 @@ if (detectForm) {
 
       const data = await response.json();
 
-      if (!response.ok || !data.success) {
+      if (!response.ok || !data.ok) {
         throw new Error(data.error || "AI request failed");
       }
 
@@ -208,7 +208,7 @@ if (detectForm) {
         );
 
         data.detections.forEach((item) => {
-          const [x1, y1, x2, y2] = item.box;
+          const [x1, y1, x2, y2] = item.xyxy || item.box;
 
           const sx = canvas.width / image.naturalWidth;
           const sy = canvas.height / image.naturalHeight;
@@ -222,7 +222,7 @@ if (detectForm) {
           ctx.strokeStyle = "#b9ff5b";
           ctx.strokeRect(x, y, width, height);
 
-          const label = `LITTER ${(item.confidence * 100).toFixed(1)}%`;
+          const label = `${String(item.class || "LITTER").toUpperCase()} ${(item.confidence * 100).toFixed(1)}%`;
 
           ctx.font = "bold 14px Arial";
 
@@ -256,8 +256,8 @@ if (detectForm) {
         URL.revokeObjectURL(objectUrl);
 
         message.textContent = lang === "ar"
-          ? `اكتمل التحليل: تم اكتشاف ${data.count} من النفايات`
-          : `Analysis complete: ${data.count} litter item(s) detected`;
+          ? `اكتمل التحليل: تم اكتشاف ${data.count ?? data.detections.length} من النفايات`
+          : `Analysis complete: ${data.count ?? data.detections.length} item(s) detected`;
       };
 
       image.onerror = () => {
