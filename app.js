@@ -178,8 +178,9 @@ async function saveDetection(file, data) {
   );
 
   if (!uploadResponse.ok) {
-    const errorText = await uploadResponse.text();
-    throw new Error("Storage upload failed: " + errorText);
+    throw new Error(
+      "Storage upload failed: " + await uploadResponse.text()
+    );
   }
 
   // 2. حساب متوسط الثقة
@@ -190,12 +191,13 @@ async function saveDetection(file, data) {
       ) / detections.length
     : 0;
 
-  // 3. استخراج الفئات المكتشفة
+  // 3. استخراج الفئات كمصفوفة
+  // مهم: detected_classes في قاعدة البيانات من نوع Array
   const detectedClasses = [
     ...new Set(
       detections.map((item) => item.class || "litter")
     )
-  ].join(", ");
+  ];
 
   // 4. تحديد مستوى التلوث بشكل مبدئي
   let pollutionLevel = "None";
@@ -228,8 +230,9 @@ async function saveDetection(file, data) {
   );
 
   if (!saveResponse.ok) {
-    const errorText = await saveResponse.text();
-    throw new Error("Database insert failed: " + errorText);
+    throw new Error(
+      "Database insert failed: " + await saveResponse.text()
+    );
   }
 
   console.log("Detection saved successfully:", {
