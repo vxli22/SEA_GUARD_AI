@@ -1,4 +1,4 @@
-
+```javascript
 // =====================================
 // SEA GUARD AI - Complete Frontend
 // Supabase + YOLO + GPS + Arabic/English
@@ -51,8 +51,8 @@ applyLanguage();
 
 function supabaseHeaders(extra = {}) {
   return {
-    "apikey": SUPABASE_KEY,
-    "Authorization": `Bearer ${SUPABASE_KEY}`,
+    apikey: SUPABASE_KEY,
+    Authorization: `Bearer ${SUPABASE_KEY}`,
     ...extra
   };
 }
@@ -94,7 +94,6 @@ async function refreshSensors() {
           ? "قاعدة البيانات متصلة، بانتظار قراءات الحساسات."
           : "Database connected. Waiting for sensor readings.";
       }
-
       return;
     }
 
@@ -157,8 +156,11 @@ setInterval(refreshSensors, 10000);
 // =====================================
 
 async function saveDetection(file, data) {
-  const detections = data.detections || [];
-  const count = data.count ?? detections.length;
+  const detections = Array.isArray(data.detections)
+    ? data.detections
+    : [];
+
+  const count = Number(data.count ?? detections.length);
 
   // اسم آمن للصورة
   const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
@@ -191,15 +193,19 @@ async function saveDetection(file, data) {
       ) / detections.length
     : 0;
 
-  // 3. استخراج الفئات كمصفوفة
-  // مهم: detected_classes في قاعدة البيانات من نوع Array
-  const detectedClasses = [
-    ...new Set(
-      detections.map((item) => item.class || "litter")
+  // 3. تجهيز detected_classes كمصفوفة نصوص PostgreSQL text[]
+  const detectedClasses = Array.from(
+    new Set(
+      detections.map(item => String(item.class || "litter"))
     )
-  ];
+  );
 
-  // 4. تحديد مستوى التلوث بشكل مبدئي
+  console.log(
+    "detected_classes:",
+    JSON.stringify(detectedClasses)
+  );
+
+  // 4. تحديد مستوى التلوث
   let pollutionLevel = "None";
 
   if (count > 0 && count <= 3) {
@@ -210,7 +216,18 @@ async function saveDetection(file, data) {
     pollutionLevel = "High";
   }
 
-  // 5. حفظ البيانات في جدول detections
+  // 5. تجهيز بيانات قاعدة البيانات
+  const record = {
+    image_path: imagePath,
+    objects_count: count,
+    detected_classes: detectedClasses,
+    confidence: Number(averageConfidence.toFixed(4)),
+    pollution_level: pollutionLevel
+  };
+
+  console.log("Supabase insert payload:", record);
+
+  // 6. حفظ البيانات في جدول detections
   const saveResponse = await fetch(
     `${SUPABASE_URL}/rest/v1/detections`,
     {
@@ -219,13 +236,7 @@ async function saveDetection(file, data) {
         "Content-Type": "application/json",
         "Prefer": "return=minimal"
       }),
-      body: JSON.stringify({
-        image_path: imagePath,
-        objects_count: count,
-        detected_classes: detectedClasses,
-        confidence: Number(averageConfidence.toFixed(4)),
-        pollution_level: pollutionLevel
-      })
+      body: JSON.stringify(record)
     }
   );
 
@@ -235,13 +246,7 @@ async function saveDetection(file, data) {
     );
   }
 
-  console.log("Detection saved successfully:", {
-    imagePath,
-    count,
-    detectedClasses,
-    averageConfidence,
-    pollutionLevel
-  });
+  console.log("Detection saved successfully:", record);
 
   return {
     imagePath,
@@ -367,7 +372,9 @@ if (detectForm) {
           canvas.height
         );
 
-        const detections = data.detections || [];
+        const detections = Array.isArray(data.detections)
+          ? data.detections
+          : [];
 
         detections.forEach((item) => {
           const box = item.xyxy || item.box;
@@ -483,7 +490,6 @@ if (getLocationBtn) {
       status.textContent = lang === "ar"
         ? "المتصفح لا يدعم تحديد الموقع."
         : "Geolocation is not supported.";
-
       return;
     }
 
@@ -550,3 +556,4 @@ if (getLocationBtn) {
     );
   });
 }
+```
