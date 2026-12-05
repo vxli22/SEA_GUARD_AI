@@ -51,8 +51,8 @@ applyLanguage();
 
 function supabaseHeaders(extra = {}) {
   return {
-    "apikey": SUPABASE_KEY,
-    "Authorization": "Bearer " + SUPABASE_KEY,
+    apikey: SUPABASE_KEY,
+    Authorization: "Bearer " + SUPABASE_KEY,
     ...extra
   };
 }
@@ -193,17 +193,12 @@ async function saveDetection(file, data) {
       ) / detections.length
     : 0;
 
-  // 3. تجهيز الفئات كمصفوفة نصوص text[]
-  const detectedClasses = Array.from(
-    new Set(
-      detections.map(item => String(item.class || "litter"))
-    )
-  );
+  // 3. جميع الاكتشافات باسم واحد فقط
+  const detectedClasses = detections.length > 0
+    ? ["litter"]
+    : [];
 
-  console.log(
-    "detected_classes:",
-    JSON.stringify(detectedClasses)
-  );
+  console.log("detected_classes:", detectedClasses);
 
   // 4. تحديد مستوى التلوث
   let pollutionLevel = "None";
@@ -389,8 +384,9 @@ if (detectForm) {
           ctx.strokeStyle = "#b9ff5b";
           ctx.strokeRect(x, y, width, height);
 
+          // اسم موحد لجميع الأجسام
           const label =
-            `${String(item.class || "LITTER").toUpperCase()} ${(Number(item.confidence || 0) * 100).toFixed(1)}%`;
+            `LITTER ${(Number(item.confidence || 0) * 100).toFixed(1)}%`;
 
           ctx.font = "bold 14px Arial";
 
@@ -412,11 +408,12 @@ if (detectForm) {
             Math.max(17, y - 7)
           );
 
+          // قائمة النتائج: كلمة LITTER فقط
           if (list) {
             const li = document.createElement("li");
 
             li.textContent =
-              `${item.class || "litter"} — ${(Number(item.confidence || 0) * 100).toFixed(1)}%`;
+              `LITTER — ${(Number(item.confidence || 0) * 100).toFixed(1)}%`;
 
             list.appendChild(li);
           }
@@ -481,15 +478,19 @@ if (getLocationBtn) {
     const badge = document.getElementById("gpsBadge");
 
     if (!navigator.geolocation) {
-      status.textContent = lang === "ar"
-        ? "المتصفح لا يدعم تحديد الموقع."
-        : "Geolocation is not supported.";
+      if (status) {
+        status.textContent = lang === "ar"
+          ? "المتصفح لا يدعم تحديد الموقع."
+          : "Geolocation is not supported.";
+      }
       return;
     }
 
-    status.textContent = lang === "ar"
-      ? "جارٍ طلب إذن الموقع..."
-      : "Requesting location permission...";
+    if (status) {
+      status.textContent = lang === "ar"
+        ? "جارٍ طلب إذن الموقع..."
+        : "Requesting location permission...";
+    }
 
     getLocationBtn.disabled = true;
 
@@ -499,24 +500,32 @@ if (getLocationBtn) {
         const longitude = position.coords.longitude;
         const accuracy = Math.round(position.coords.accuracy);
 
-        coords.hidden = false;
+        if (coords) {
+          coords.hidden = false;
 
-        coords.textContent = lang === "ar"
-          ? `خط العرض: ${latitude.toFixed(6)} | خط الطول: ${longitude.toFixed(6)} | دقة تقريبية: ${accuracy} متر`
-          : `Lat: ${latitude.toFixed(6)} | Lon: ${longitude.toFixed(6)} | Accuracy: ${accuracy} m`;
+          coords.textContent = lang === "ar"
+            ? `خط العرض: ${latitude.toFixed(6)} | خط الطول: ${longitude.toFixed(6)} | دقة تقريبية: ${accuracy} متر`
+            : `Lat: ${latitude.toFixed(6)} | Lon: ${longitude.toFixed(6)} | Accuracy: ${accuracy} m`;
+        }
 
-        map.src =
-          `https://www.openstreetmap.org/export/embed.html?bbox=${longitude - 0.01}%2C${latitude - 0.01}%2C${longitude + 0.01}%2C${latitude + 0.01}&layer=mapnik&marker=${latitude}%2C${longitude}`;
+        if (map) {
+          map.src =
+            `https://www.openstreetmap.org/export/embed.html?bbox=${longitude - 0.01}%2C${latitude - 0.01}%2C${longitude + 0.01}%2C${latitude + 0.01}&layer=mapnik&marker=${latitude}%2C${longitude}`;
 
-        map.hidden = false;
+          map.hidden = false;
+        }
 
-        badge.textContent = lang === "ar"
-          ? "تم تحديد موقع الجهاز"
-          : "Device location acquired";
+        if (badge) {
+          badge.textContent = lang === "ar"
+            ? "تم تحديد موقع الجهاز"
+            : "Device location acquired";
+        }
 
-        status.textContent = lang === "ar"
-          ? "تم تحديد الموقع بنجاح."
-          : "Location acquired successfully.";
+        if (status) {
+          status.textContent = lang === "ar"
+            ? "تم تحديد الموقع بنجاح."
+            : "Location acquired successfully.";
+        }
 
         getLocationBtn.disabled = false;
       },
@@ -534,10 +543,12 @@ if (getLocationBtn) {
               3: "Location request timed out. Try again."
             };
 
-        status.textContent = messages[error.code] ||
-          (lang === "ar"
-            ? "حدث خطأ أثناء تحديد الموقع."
-            : "An error occurred while getting location.");
+        if (status) {
+          status.textContent = messages[error.code] ||
+            (lang === "ar"
+              ? "حدث خطأ أثناء تحديد الموقع."
+              : "An error occurred while getting location.");
+        }
 
         getLocationBtn.disabled = false;
       },
