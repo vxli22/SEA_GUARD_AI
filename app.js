@@ -4,12 +4,13 @@
 // Supabase + YOLO + GPS + Arabic/English
 // =====================================
 
-// YOLO Backend (Modal) - رابط الخدمة المنشورة
+// YOLO Backend (Modal)
 const BACKEND_URL = "https://vxli22--sea-guard-ai-api.us-east.modal.run";
 
-// Supabase Database
+// Supabase
 const SUPABASE_URL = "https://rxqabdaoqqrhfpeklvck.supabase.co";
 const SUPABASE_KEY = "sb_publishable_luzFlnKSzkIuvKSXqVqbKg_87ZEzc_W";
+const STORAGE_BUCKET = "sea-guard-images";
 
 // =====================================
 // Language Settings
@@ -45,6 +46,18 @@ if (langBtn) {
 applyLanguage();
 
 // =====================================
+// Supabase Headers
+// =====================================
+
+function supabaseHeaders(extra = {}) {
+  return {
+    "apikey": SUPABASE_KEY,
+    "Authorization": `Bearer ${SUPABASE_KEY}`,
+    ...extra
+  };
+}
+
+// =====================================
 // Supabase - Sensor Readings
 // =====================================
 
@@ -57,16 +70,14 @@ async function refreshSensors() {
       `${SUPABASE_URL}/rest/v1/sensor_readings?select=tds_ppm,turbidity_ntu,temperature_c,ph,created_at&order=created_at.desc&limit=1`,
       {
         method: "GET",
-        headers: {
-          "apikey": SUPABASE_KEY,
-          "Authorization": `Bearer ${SUPABASE_KEY}`,
+        headers: supabaseHeaders({
           "Content-Type": "application/json"
-        }
+        })
       }
     );
 
     if (!response.ok) {
-      throw new Error("Supabase error: " + response.status);
+      throw new Error("Supabase error: " + await response.text());
     }
 
     const rows = await response.json();
@@ -121,7 +132,7 @@ async function refreshSensors() {
     }
 
   } catch (error) {
-    console.error("Supabase error:", error);
+    console.error("Supabase sensor error:", error);
 
     if (status) {
       status.textContent = lang === "ar" ? "غير متصل" : "Not connected";
@@ -142,6 +153,101 @@ refreshSensors();
 setInterval(refreshSensors, 10000);
 
 // =====================================
+// Supabase - Save Detection
+// =====================================
+
+async function saveDetection(file, data) {
+  const detections = data.detections || [];
+  const count = data.count ?? detections.length;
+
+  // اسم آمن للصورة
+  const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+  const imagePath = `detections/${Date.now()}-${safeName}`;
+
+  // 1. رفع الصورة إلى Supabase Storage
+  const uploadResponse = await fetch(
+    `${SUPABASE_URL}/storage/v1/object/${STORAGE_BUCKET}/${imagePath}`,
+    {
+      method: "POST",
+      headers: supabaseHeaders({
+        "Content-Type": file.type || "application/octet-stream",
+        "x-upsert": "false"
+      }),
+      body: file
+    }
+  );
+
+  if (!uploadResponse.ok) {
+    const errorText = await uploadResponse.text();
+    throw new Error("Storage upload failed: " + errorText);
+  }
+
+  // 2. حساب متوسط الثقة
+  const averageConfidence = detections.length
+    ? detections.reduce(
+        (sum, item) => sum + Number(item.confidence || 0),
+        0
+      ) / detections.length
+    : 0;
+
+  // 3. استخراج الفئات المكتشفة
+  const detectedClasses = [
+    ...new Set(
+      detections.map((item) => item.class || "litter")
+    )
+  ].join(", ");
+
+  // 4. تحديد مستوى التلوث بشكل مبدئي
+  let pollutionLevel = "None";
+
+  if (count > 0 && count <= 3) {
+    pollutionLevel = "Low";
+  } else if (count > 3 && count <= 7) {
+    pollutionLevel = "Medium";
+  } else if (count > 7) {
+    pollutionLevel = "High";
+  }
+
+  // 5. حفظ البيانات في جدول detections
+  const saveResponse = await fetch(
+    `${SUPABASE_URL}/rest/v1/detections`,
+    {
+      method: "POST",
+      headers: supabaseHeaders({
+        "Content-Type": "application/json",
+        "Prefer": "return=minimal"
+      }),
+      body: JSON.stringify({
+        image_path: imagePath,
+        objects_count: count,
+        detected_classes: detectedClasses,
+        confidence: Number(averageConfidence.toFixed(4)),
+        pollution_level: pollutionLevel
+      })
+    }
+  );
+
+  if (!saveResponse.ok) {
+    const errorText = await saveResponse.text();
+    throw new Error("Database insert failed: " + errorText);
+  }
+
+  console.log("Detection saved successfully:", {
+    imagePath,
+    count,
+    detectedClasses,
+    averageConfidence,
+    pollutionLevel
+  });
+
+  return {
+    imagePath,
+    count,
+    pollutionLevel
+  };
+}
+
+// =====================================
 // YOLO - Image Detection (Modal)
 // =====================================
 
@@ -159,21 +265,30 @@ if (detectForm) {
     const list = document.getElementById("results");
     const button = document.getElementById("analyzeBtn");
 
-    if (!file) return;
+    if (!file) {
+      if (message) {
+        message.textContent = lang === "ar"
+          ? "اختر صورة أولاً."
+          : "Please select an image first.";
+      }
+      return;
+    }
 
-    message.textContent = lang === "ar"
-      ? "جارٍ تحليل الصورة..."
-      : "Analyzing image...";
+    if (message) {
+      message.textContent = lang === "ar"
+        ? "جارٍ تحليل الصورة..."
+        : "Analyzing image...";
+    }
 
-    list.innerHTML = "";
-    canvas.hidden = true;
-    button.disabled = true;
+    if (list) list.innerHTML = "";
+    if (canvas) canvas.hidden = true;
+    if (button) button.disabled = true;
 
     try {
+      // إرسال الصورة إلى Modal
       const formData = new FormData();
       formData.append("image", file);
 
-      // إرسال الصورة إلى Modal
       const response = await fetch(BACKEND_URL + "/detect", {
         method: "POST",
         body: formData
@@ -198,9 +313,36 @@ if (detectForm) {
 
       if (!response.ok || !data.ok) {
         throw new Error(
-          data.detail || data.error || `HTTP ${response.status}: AI request failed`
+          data.detail ||
+          data.error ||
+          `HTTP ${response.status}: AI request failed`
         );
       }
+
+      // =====================================
+      // حفظ النتائج في Supabase
+      // =====================================
+
+      let saved = false;
+      let saveError = "";
+
+      if (message) {
+        message.textContent = lang === "ar"
+          ? "اكتمل التحليل، جارٍ حفظ النتائج..."
+          : "Analysis complete. Saving results...";
+      }
+
+      try {
+        await saveDetection(file, data);
+        saved = true;
+      } catch (error) {
+        console.error("Detection save error:", error);
+        saveError = error.message;
+      }
+
+      // =====================================
+      // عرض الصورة ونتائج YOLO
+      // =====================================
 
       const image = new Image();
       const objectUrl = URL.createObjectURL(file);
@@ -222,10 +364,14 @@ if (detectForm) {
           canvas.height
         );
 
-        (data.detections || []).forEach((item) => {
-          const [x1, y1, x2, y2] = item.xyxy || item.box;
+        const detections = data.detections || [];
 
-          if (!item.xyxy && !item.box) return;
+        detections.forEach((item) => {
+          const box = item.xyxy || item.box;
+
+          if (!box || box.length < 4) return;
+
+          const [x1, y1, x2, y2] = box;
 
           const sx = canvas.width / image.naturalWidth;
           const sy = canvas.height / image.naturalHeight;
@@ -239,7 +385,8 @@ if (detectForm) {
           ctx.strokeStyle = "#b9ff5b";
           ctx.strokeRect(x, y, width, height);
 
-          const label = `${String(item.class || "LITTER").toUpperCase()} ${(item.confidence * 100).toFixed(1)}%`;
+          const label =
+            `${String(item.class || "LITTER").toUpperCase()} ${(Number(item.confidence || 0) * 100).toFixed(1)}%`;
 
           ctx.font = "bold 14px Arial";
 
@@ -261,30 +408,42 @@ if (detectForm) {
             Math.max(17, y - 7)
           );
 
-          const li = document.createElement("li");
+          if (list) {
+            const li = document.createElement("li");
 
-          li.textContent =
-            `${item.class} — ${(item.confidence * 100).toFixed(1)}%`;
+            li.textContent =
+              `${item.class || "litter"} — ${(Number(item.confidence || 0) * 100).toFixed(1)}%`;
 
-          list.appendChild(li);
+            list.appendChild(li);
+          }
         });
 
         canvas.hidden = false;
         URL.revokeObjectURL(objectUrl);
 
-        const count = data.count ?? (data.detections || []).length;
+        const count = data.count ?? detections.length;
 
-        message.textContent = lang === "ar"
-          ? `اكتمل التحليل: تم اكتشاف ${count} من النفايات`
-          : `Analysis complete: ${count} item(s) detected`;
+        if (message) {
+          if (saved) {
+            message.textContent = lang === "ar"
+              ? `اكتمل التحليل والحفظ بنجاح: ${count} جسم مكتشف.`
+              : `Analysis and saving completed: ${count} item(s) detected.`;
+          } else {
+            message.textContent = lang === "ar"
+              ? `اكتمل التحليل، لكن تعذر الحفظ في Supabase: ${saveError}`
+              : `Analysis completed, but saving to Supabase failed: ${saveError}`;
+          }
+        }
       };
 
       image.onerror = () => {
         URL.revokeObjectURL(objectUrl);
 
-        message.textContent = lang === "ar"
-          ? "تعذر عرض الصورة."
-          : "Could not display the selected image.";
+        if (message) {
+          message.textContent = lang === "ar"
+            ? "تعذر عرض الصورة."
+            : "Could not display the image.";
+        }
       };
 
       image.src = objectUrl;
@@ -292,12 +451,14 @@ if (detectForm) {
     } catch (error) {
       console.error("YOLO error:", error);
 
-      message.textContent =
-        (lang === "ar" ? "تعذر التحليل: " : "Analysis failed: ") +
-        error.message;
+      if (message) {
+        message.textContent =
+          (lang === "ar" ? "تعذر التحليل: " : "Analysis failed: ") +
+          error.message;
+      }
 
     } finally {
-      button.disabled = false;
+      if (button) button.disabled = false;
     }
   });
 }
