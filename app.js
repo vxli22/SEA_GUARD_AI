@@ -51,8 +51,8 @@ applyLanguage();
 
 function supabaseHeaders(extra = {}) {
   return {
-    apikey: SUPABASE_KEY,
-    Authorization: `Bearer ${SUPABASE_KEY}`,
+    "apikey": SUPABASE_KEY,
+    "Authorization": "Bearer " + SUPABASE_KEY,
     ...extra
   };
 }
@@ -193,7 +193,7 @@ async function saveDetection(file, data) {
       ) / detections.length
     : 0;
 
-  // 3. تجهيز detected_classes كمصفوفة نصوص PostgreSQL text[]
+  // 3. تجهيز الفئات كمصفوفة نصوص text[]
   const detectedClasses = Array.from(
     new Set(
       detections.map(item => String(item.class || "litter"))
@@ -327,10 +327,7 @@ if (detectForm) {
         );
       }
 
-      // =====================================
       // حفظ النتائج في Supabase
-      // =====================================
-
       let saved = false;
       let saveError = "";
 
@@ -348,10 +345,7 @@ if (detectForm) {
         saveError = error.message;
       }
 
-      // =====================================
       // عرض الصورة ونتائج YOLO
-      // =====================================
-
       const image = new Image();
       const objectUrl = URL.createObjectURL(file);
 
