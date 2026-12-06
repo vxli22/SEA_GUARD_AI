@@ -1,244 +1,882 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <meta name="description" content="SEA GUARD AI - Smart Marine Pollution Monitoring">
+
     <title>SEA GUARD AI | مراقبة البحار الذكية</title>
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet"
+    >
+
     <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
 
+    <!-- ================================= -->
+    <!-- Navigation -->
+    <!-- ================================= -->
+
     <header class="navbar">
-        <a class="logo" href="#home"><span>🌊</span> SEA GUARD AI</a>
+
+        <a class="logo" href="#home">
+            <span>🌊</span> SEA GUARD AI
+        </a>
 
         <nav class="nav-links">
             <a href="#home" data-ar="الرئيسية" data-en="Home">الرئيسية</a>
+
             <a href="#services" data-ar="الخدمات" data-en="Services">الخدمات</a>
-            <a href="#monitoring" data-ar="المراقبة البحرية" data-en="Marine Monitoring">المراقبة البحرية</a>
-            <a href="#contact" data-ar="تواصل معنا" data-en="Contact Us">تواصل معنا</a>
+
+            <a href="#monitoring" data-ar="المراقبة البحرية" data-en="Marine Monitoring">
+                المراقبة البحرية
+            </a>
+
+            <a href="#contact" data-ar="تواصل معنا" data-en="Contact Us">
+                تواصل معنا
+            </a>
         </nav>
 
-        <button id="langBtn" class="lang-btn" type="button">EN</button>
+        <button id="langBtn" class="lang-btn" type="button">
+            EN
+        </button>
+
     </header>
 
     <main>
-        <section class="hero" id="home">
-            <div class="hero-content">
-                <span class="eyebrow" data-ar="تقنية ذكية لحماية محيطاتنا" data-en="Smart technology to protect our oceans">تقنية ذكية لحماية محيطاتنا</span>
 
-                <h1 data-ar="معًا نحو <span>بحار أنظف</span> ومستقبل أفضل" data-en="Together for <span>Cleaner Oceans</span> and a Better Future">
+        <!-- ================================= -->
+        <!-- Hero Section -->
+        <!-- ================================= -->
+
+        <section class="hero" id="home">
+
+            <div class="hero-content">
+
+                <span
+                    class="eyebrow"
+                    data-ar="تقنية ذكية لحماية محيطاتنا"
+                    data-en="Smart technology to protect our oceans"
+                >
+                    تقنية ذكية لحماية محيطاتنا
+                </span>
+
+                <h1
+                    data-ar="معًا نحو <span>بحار أنظف</span> ومستقبل أفضل"
+                    data-en="Together for <span>Cleaner Oceans</span> and a Better Future"
+                >
                     معًا نحو <span>بحار أنظف</span> ومستقبل أفضل
                 </h1>
 
-                <p data-ar="SEA GUARD AI منصة ذكية تستخدم الذكاء الاصطناعي وتقنيات مراقبة جودة المياه للمساعدة في اكتشاف التلوث البحري ومتابعة حالة البيئة البحرية." data-en="SEA GUARD AI is a smart platform using artificial intelligence and water-quality monitoring to help detect marine pollution and monitor ocean conditions.">
+                <p
+                    data-ar="SEA GUARD AI منصة ذكية تستخدم الذكاء الاصطناعي وتقنيات مراقبة جودة المياه للمساعدة في اكتشاف التلوث البحري ومتابعة حالة البيئة البحرية."
+                    data-en="SEA GUARD AI is a smart platform using artificial intelligence and water-quality monitoring to help detect marine pollution and monitor ocean conditions."
+                >
                     SEA GUARD AI منصة ذكية تستخدم الذكاء الاصطناعي وتقنيات مراقبة جودة المياه للمساعدة في اكتشاف التلوث البحري ومتابعة حالة البيئة البحرية.
                 </p>
 
                 <div class="hero-actions">
-                    <a href="#monitoring" class="primary-btn" data-ar="استكشف لوحة المراقبة" data-en="Explore Monitoring">استكشف لوحة المراقبة</a>
-                    <a href="#services" class="secondary-btn" data-ar="اكتشف خدماتنا" data-en="Discover Services">اكتشف خدماتنا</a>
+
+                    <a
+                        href="#monitoring"
+                        class="primary-btn"
+                        data-ar="استكشف لوحة المراقبة"
+                        data-en="Explore Monitoring"
+                    >
+                        استكشف لوحة المراقبة
+                    </a>
+
+                    <a
+                        href="#services"
+                        class="secondary-btn"
+                        data-ar="اكتشف خدماتنا"
+                        data-en="Discover Services"
+                    >
+                        اكتشف خدماتنا
+                    </a>
+
                 </div>
 
                 <div class="hero-stats">
-                    <div><strong>AI</strong><span data-ar="كشف ذكي" data-en="AI Detection">كشف ذكي</span></div>
-                    <div><strong>24/7</strong><span data-ar="مراقبة مستمرة" data-en="Continuous Monitoring">مراقبة مستمرة</span></div>
-                    <div><strong>GPS</strong><span data-ar="تحديد الموقع" data-en="Location Tracking">تحديد الموقع</span></div>
+
+                    <div>
+                        <strong>AI</strong>
+                        <span data-ar="كشف ذكي" data-en="AI Detection">كشف ذكي</span>
+                    </div>
+
+                    <div>
+                        <strong>24/7</strong>
+                        <span data-ar="مراقبة مستمرة" data-en="Continuous Monitoring">
+                            مراقبة مستمرة
+                        </span>
+                    </div>
+
+                    <div>
+                        <strong>GPS</strong>
+                        <span data-ar="تحديد الموقع" data-en="Location Tracking">
+                            تحديد الموقع
+                        </span>
+                    </div>
+
                 </div>
+
             </div>
 
             <div class="hero-visual">
+
                 <div class="hero-orb">🌊</div>
+
                 <div class="floating-card">
                     <span class="pulse-dot"></span>
-                    <span data-ar="نحو محيط أكثر نظافة" data-en="Towards a cleaner ocean">نحو محيط أكثر نظافة</span>
+
+                    <span
+                        data-ar="نحو محيط أكثر نظافة"
+                        data-en="Towards a cleaner ocean"
+                    >
+                        نحو محيط أكثر نظافة
+                    </span>
                 </div>
+
             </div>
+
         </section>
 
+        <!-- ================================= -->
+        <!-- Services -->
+        <!-- ================================= -->
+
         <section class="section services-section" id="services">
+
             <div class="section-heading">
-                <span class="eyebrow" data-ar="ماذا نقدم؟" data-en="What We Offer">ماذا نقدم؟</span>
-                <h2 data-ar="حلول ذكية لحماية البيئة البحرية" data-en="Smart Solutions for Marine Protection">حلول ذكية لحماية البيئة البحرية</h2>
-                <p data-ar="نجمع بين الذكاء الاصطناعي ومراقبة جودة المياه لتقديم رؤية أوضح عن حالة البحر." data-en="We combine AI and water-quality monitoring to provide a clearer view of ocean conditions.">نجمع بين الذكاء الاصطناعي ومراقبة جودة المياه لتقديم رؤية أوضح عن حالة البحر.</p>
+
+                <span class="eyebrow" data-ar="ماذا نقدم؟" data-en="What We Offer">
+                    ماذا نقدم؟
+                </span>
+
+                <h2
+                    data-ar="حلول ذكية لحماية البيئة البحرية"
+                    data-en="Smart Solutions for Marine Protection"
+                >
+                    حلول ذكية لحماية البيئة البحرية
+                </h2>
+
+                <p
+                    data-ar="نجمع بين الذكاء الاصطناعي ومراقبة جودة المياه لتقديم رؤية أوضح عن حالة البحر."
+                    data-en="We combine AI and water-quality monitoring to provide a clearer view of ocean conditions."
+                >
+                    نجمع بين الذكاء الاصطناعي ومراقبة جودة المياه لتقديم رؤية أوضح عن حالة البحر.
+                </p>
+
             </div>
 
             <div class="services-grid">
+
                 <article class="service-card">
+
                     <div class="service-icon">🤖</div>
-                    <h3 data-ar="كشف النفايات بالذكاء الاصطناعي" data-en="AI Waste Detection">كشف النفايات بالذكاء الاصطناعي</h3>
-                    <p data-ar="تحليل الصور للمساعدة في اكتشاف النفايات والأجسام العائمة في البحر." data-en="Analyze images to help detect floating waste and objects in the sea.">تحليل الصور للمساعدة في اكتشاف النفايات والأجسام العائمة في البحر.</p>
+
+                    <h3
+                        data-ar="كشف النفايات بالذكاء الاصطناعي"
+                        data-en="AI Waste Detection"
+                    >
+                        كشف النفايات بالذكاء الاصطناعي
+                    </h3>
+
+                    <p
+                        data-ar="تحليل الصور للمساعدة في اكتشاف النفايات والأجسام العائمة في البحر."
+                        data-en="Analyze images to help detect floating waste and objects in the sea."
+                    >
+                        تحليل الصور للمساعدة في اكتشاف النفايات والأجسام العائمة في البحر.
+                    </p>
+
                 </article>
 
                 <article class="service-card">
+
                     <div class="service-icon">🧪</div>
-                    <h3 data-ar="مراقبة جودة المياه" data-en="Water Quality Monitoring">مراقبة جودة المياه</h3>
-                    <p data-ar="متابعة مؤشرات جودة المياه مثل العكارة ودرجة الحرارة ودرجة الحموضة." data-en="Monitor water indicators such as turbidity, temperature, and pH.">متابعة مؤشرات جودة المياه مثل العكارة ودرجة الحرارة ودرجة الحموضة.</p>
+
+                    <h3
+                        data-ar="مراقبة جودة المياه"
+                        data-en="Water Quality Monitoring"
+                    >
+                        مراقبة جودة المياه
+                    </h3>
+
+                    <p
+                        data-ar="متابعة مؤشرات جودة المياه مثل العكارة ودرجة الحرارة ودرجة الحموضة."
+                        data-en="Monitor water indicators such as turbidity, temperature, and pH."
+                    >
+                        متابعة مؤشرات جودة المياه مثل العكارة ودرجة الحرارة ودرجة الحموضة.
+                    </p>
+
                 </article>
 
                 <article class="service-card">
+
                     <div class="service-icon">📍</div>
-                    <h3 data-ar="تحديد مواقع التلوث" data-en="Pollution Location Tracking">تحديد مواقع التلوث</h3>
-                    <p data-ar="إمكانية ربط بيانات الموقع GPS بقراءات المراقبة مستقبلًا." data-en="Enable GPS location data to be connected to monitoring readings in the future.">إمكانية ربط بيانات الموقع GPS بقراءات المراقبة مستقبلًا.</p>
+
+                    <h3
+                        data-ar="تحديد مواقع التلوث"
+                        data-en="Pollution Location Tracking"
+                    >
+                        تحديد مواقع التلوث
+                    </h3>
+
+                    <p
+                        data-ar="إمكانية ربط بيانات الموقع GPS بقراءات المراقبة مستقبلًا."
+                        data-en="Enable GPS location data to be connected to monitoring readings in the future."
+                    >
+                        إمكانية ربط بيانات الموقع GPS بقراءات المراقبة مستقبلًا.
+                    </p>
+
                 </article>
 
                 <article class="service-card">
+
                     <div class="service-icon">📊</div>
-                    <h3 data-ar="تحليل البيانات والتقارير" data-en="Data Analysis & Reports">تحليل البيانات والتقارير</h3>
-                    <p data-ar="عرض القراءات وتنظيمها للمساعدة في متابعة التغيرات البيئية." data-en="Display and organize readings to help track environmental changes.">عرض القراءات وتنظيمها للمساعدة في متابعة التغيرات البيئية.</p>
+
+                    <h3
+                        data-ar="تحليل البيانات والتقارير"
+                        data-en="Data Analysis & Reports"
+                    >
+                        تحليل البيانات والتقارير
+                    </h3>
+
+                    <p
+                        data-ar="عرض القراءات وتنظيمها للمساعدة في متابعة التغيرات البيئية."
+                        data-en="Display and organize readings to help track environmental changes."
+                    >
+                        عرض القراءات وتنظيمها للمساعدة في متابعة التغيرات البيئية.
+                    </p>
+
                 </article>
+
             </div>
+
         </section>
 
+        <!-- ================================= -->
+        <!-- Marine Monitoring -->
+        <!-- ================================= -->
+
         <section class="section monitoring-section" id="monitoring">
+
             <div class="section-heading">
-                <span class="eyebrow" data-ar="مركز التحكم" data-en="Control Center">مركز التحكم</span>
-                <h2 data-ar="المراقبة البحرية" data-en="Marine Monitoring">المراقبة البحرية</h2>
-                <p data-ar="تابع العرض التجريبي وبيانات الحساسات من مكان واحد." data-en="View the demo camera and sensor readings in one place.">تابع العرض التجريبي وبيانات الحساسات من مكان واحد.</p>
+
+                <span class="eyebrow" data-ar="مركز التحكم" data-en="Control Center">
+                    مركز التحكم
+                </span>
+
+                <h2 data-ar="المراقبة البحرية" data-en="Marine Monitoring">
+                    المراقبة البحرية
+                </h2>
+
+                <p
+                    data-ar="تابع البث المباشر وبيانات الحساسات من مكان واحد."
+                    data-en="View the live camera and sensor readings in one place."
+                >
+                    تابع البث المباشر وبيانات الحساسات من مكان واحد.
+                </p>
+
             </div>
 
+            <!-- GPS Location -->
+
             <div class="monitoring-grid">
+
                 <div class="map-panel">
+
                     <div class="panel-title">
-                        <h3 data-ar="موقع المراقبة" data-en="Monitoring Location">موقع المراقبة</h3>
-                        <span class="demo-tag" data-ar="عرض توضيحي" data-en="DEMO">عرض توضيحي</span>
+
+                        <h3
+                            data-ar="موقع المراقبة"
+                            data-en="Monitoring Location"
+                        >
+                            موقع المراقبة
+                        </h3>
+
+                        <span
+                            class="demo-tag"
+                            data-ar="GPS"
+                            data-en="GPS"
+                        >
+                            GPS
+                        </span>
+
                     </div>
+
                     <div class="map-placeholder gps-map-box">
+
                         <div class="map-pin">📍</div>
-                        <h3 data-ar="موقع الجهاز الحالي" data-en="Current Device Location">موقع الجهاز الحالي</h3>
-                        <p id="gpsStatus" aria-live="polite" data-ar="اضغط لتحديد موقعك الحالي عبر GPS الجهاز." data-en="Tap to get your current device GPS location.">اضغط لتحديد موقعك الحالي عبر GPS الجهاز.</p>
-                        <button type="button" class="primary-btn" id="getLocationBtn" data-ar="تحديد موقعي الآن" data-en="Get My Location">تحديد موقعي الآن</button>
-                        <div id="gpsCoordinates" class="gps-coordinates" hidden></div>
-                        <iframe id="gpsMap" title="GPS location map" loading="lazy" hidden></iframe>
-                        <span id="gpsBadge" data-ar="بانتظار تحديد الموقع" data-en="Waiting for location">بانتظار تحديد الموقع</span>
+
+                        <h3
+                            data-ar="موقع الجهاز الحالي"
+                            data-en="Current Device Location"
+                        >
+                            موقع الجهاز الحالي
+                        </h3>
+
+                        <p
+                            id="gpsStatus"
+                            aria-live="polite"
+                            data-ar="اضغط لتحديد موقعك الحالي عبر GPS الجهاز."
+                            data-en="Tap to get your current device GPS location."
+                        >
+                            اضغط لتحديد موقعك الحالي عبر GPS الجهاز.
+                        </p>
+
+                        <button
+                            type="button"
+                            class="primary-btn"
+                            id="getLocationBtn"
+                            data-ar="تحديد موقعي الآن"
+                            data-en="Get My Location"
+                        >
+                            تحديد موقعي الآن
+                        </button>
+
+                        <div
+                            id="gpsCoordinates"
+                            class="gps-coordinates"
+                            hidden
+                        ></div>
+
+                        <iframe
+                            id="gpsMap"
+                            title="GPS location map"
+                            loading="lazy"
+                            hidden
+                        ></iframe>
+
+                        <span
+                            id="gpsBadge"
+                            data-ar="بانتظار تحديد الموقع"
+                            data-en="Waiting for location"
+                        >
+                            بانتظار تحديد الموقع
+                        </span>
+
                     </div>
+
                 </div>
 
                 <div class="monitoring-info">
+
                     <div class="info-icon">🌍</div>
-                    <h3 data-ar="حماية تبدأ بالمراقبة" data-en="Protection Starts with Monitoring">حماية تبدأ بالمراقبة</h3>
-                    <p data-ar="تساعد المنصة على جمع بيانات البيئة البحرية وعرضها بطريقة واضحة لدعم متابعة التلوث." data-en="The platform helps collect and display marine environmental data clearly to support pollution monitoring.">تساعد المنصة على جمع بيانات البيئة البحرية وعرضها بطريقة واضحة لدعم متابعة التلوث.</p>
-                    <div class="info-line"><span></span><span data-ar="نظام مراقبة ذكي" data-en="Smart Monitoring System">نظام مراقبة ذكي</span></div>
-                    <div class="info-line"><span></span><span data-ar="قابل للتطوير وربط الأجهزة" data-en="Expandable device integration">قابل للتطوير وربط الأجهزة</span></div>
+
+                    <h3
+                        data-ar="حماية تبدأ بالمراقبة"
+                        data-en="Protection Starts with Monitoring"
+                    >
+                        حماية تبدأ بالمراقبة
+                    </h3>
+
+                    <p
+                        data-ar="تساعد المنصة على جمع بيانات البيئة البحرية وعرضها بطريقة واضحة لدعم متابعة التلوث."
+                        data-en="The platform helps collect and display marine environmental data clearly to support pollution monitoring."
+                    >
+                        تساعد المنصة على جمع بيانات البيئة البحرية وعرضها بطريقة واضحة لدعم متابعة التلوث.
+                    </p>
+
+                    <div class="info-line">
+                        <span></span>
+                        <span data-ar="نظام مراقبة ذكي" data-en="Smart Monitoring System">
+                            نظام مراقبة ذكي
+                        </span>
+                    </div>
+
+                    <div class="info-line">
+                        <span></span>
+                        <span
+                            data-ar="قابل للتطوير وربط الأجهزة"
+                            data-en="Expandable device integration"
+                        >
+                            قابل للتطوير وربط الأجهزة
+                        </span>
+                    </div>
+
                 </div>
+
             </div>
 
-            <!-- Demo Camera -->
-            <div class="camera-panel">
+            <!-- ================================= -->
+            <!-- Live Camera + YOLO -->
+            <!-- ================================= -->
+
+            <div class="camera-panel" id="liveCameraPanel">
+
                 <div class="camera-heading">
+
                     <div>
-                        <span class="eyebrow" data-ar="العرض التجريبي" data-en="DEMO VIEW">العرض التجريبي</span>
-                        <h3 data-ar="كاميرا المراقبة البحرية" data-en="Marine Surveillance Camera">كاميرا المراقبة البحرية</h3>
+
+                        <span
+                            class="eyebrow"
+                            data-ar="بث مباشر وتحليل بالذكاء الاصطناعي"
+                            data-en="LIVE STREAM & AI ANALYSIS"
+                        >
+                            بث مباشر وتحليل بالذكاء الاصطناعي
+                        </span>
+
+                        <h3
+                            data-ar="كاميرا المراقبة البحرية"
+                            data-en="Marine Surveillance Camera"
+                        >
+                            كاميرا المراقبة البحرية
+                        </h3>
+
                     </div>
-                    <span class="live-badge"><i></i> DEMO LIVE</span>
+
+                    <span class="live-badge" id="cameraLiveBadge">
+                        <i></i> CAMERA OFF
+                    </span>
+
                 </div>
 
-                <div class="camera-screen">
-                    <video id="oceanVideo" autoplay muted loop playsinline>
-                        <source src="ocean-demo.mp4" type="video/mp4">
-                    </video>
+                <!-- Camera Screen -->
 
-                    <div class="camera-fallback">
-                        <div class="ocean-sun"></div>
-                        <div class="ocean-horizon"></div>
-                        <div class="ocean-wave wave-one"></div>
-                        <div class="ocean-wave wave-two"></div>
-                        <div class="fallback-label" data-ar="مشهد بحري تجريبي" data-en="Demo Ocean Scene">مشهد بحري تجريبي</div>
+                <div
+                    class="camera-screen live-camera-screen"
+                    id="cameraScreen"
+                >
+
+                    <video
+                        id="cameraVideo"
+                        autoplay
+                        muted
+                        playsinline
+                    ></video>
+
+                    <canvas
+                        id="detectionOverlay"
+                        aria-label="YOLO detection overlay"
+                    ></canvas>
+
+                    <div
+                        class="camera-placeholder"
+                        id="cameraPlaceholder"
+                    >
+
+                        <div class="camera-placeholder-icon">📷</div>
+
+                        <strong
+                            data-ar="الكاميرا غير مشغلة"
+                            data-en="Camera is off"
+                        >
+                            الكاميرا غير مشغلة
+                        </strong>
+
+                        <span
+                            data-ar="اضغط على تشغيل الكاميرا لبدء البث المباشر."
+                            data-en="Press Start Camera to begin the live stream."
+                        >
+                            اضغط على تشغيل الكاميرا لبدء البث المباشر.
+                        </span>
+
                     </div>
 
-                    <div class="camera-overlay">
-                        <div class="detection-box">
-                            <span class="detection-label">Marine Waste</span>
-                        </div>
-                        <div class="camera-coordinates">DEMO MODE · AI OVERLAY</div>
-                        <div class="camera-time" id="demoClock">00:00:00</div>
+                    <div
+                        class="camera-coordinates"
+                        id="cameraResolution"
+                    >
+                        LIVE CAMERA · READY
                     </div>
+
+                    <div class="camera-time" id="cameraClock">
+                        --:--:--
+                    </div>
+
                 </div>
 
-                <form id="detectForm" class="detect-form">
-                    <label for="imageInput" data-ar="اختر صورة بحر لتحليلها بالنموذج الحقيقي" data-en="Choose a sea image for real AI analysis">اختر صورة بحر لتحليلها بالنموذج الحقيقي</label>
-                    <input id="imageInput" name="image" type="file" accept="image/jpeg,image/png,image/webp" required>
-                    <button class="primary-btn" id="analyzeBtn" type="submit" data-ar="تحليل الصورة بالذكاء الاصطناعي" data-en="Analyze with AI">تحليل الصورة بالذكاء الاصطناعي</button>
-                </form>
-                <p id="detectMessage" class="camera-note" aria-live="polite" data-ar="الكاميرا أعلاه مشهد تجريبي. اختر صورة لإرسالها إلى نموذج YOLO الحقيقي." data-en="The camera above is a demo scene. Choose an image to send to the real YOLO model.">الكاميرا أعلاه مشهد تجريبي. اختر صورة لإرسالها إلى نموذج YOLO الحقيقي.</p>
+                <!-- Hidden Canvas for Capturing Frames -->
+
+                <canvas id="cameraCaptureCanvas" hidden></canvas>
+
+                <!-- Camera Controls -->
+
+                <div class="camera-controls">
+
+                    <button
+                        class="primary-btn"
+                        type="button"
+                        id="startCameraBtn"
+                        data-ar="تشغيل الكاميرا"
+                        data-en="Start Camera"
+                    >
+                        تشغيل الكاميرا
+                    </button>
+
+                    <button
+                        class="secondary-btn"
+                        type="button"
+                        id="stopCameraBtn"
+                        disabled
+                        data-ar="إيقاف الكاميرا"
+                        data-en="Stop Camera"
+                    >
+                        إيقاف الكاميرا
+                    </button>
+
+                    <button
+                        class="primary-btn"
+                        type="button"
+                        id="startDetectionBtn"
+                        disabled
+                        data-ar="بدء التحليل المباشر"
+                        data-en="Start Live Detection"
+                    >
+                        بدء التحليل المباشر
+                    </button>
+
+                    <button
+                        class="secondary-btn"
+                        type="button"
+                        id="stopDetectionBtn"
+                        disabled
+                        data-ar="إيقاف التحليل"
+                        data-en="Stop Detection"
+                    >
+                        إيقاف التحليل
+                    </button>
+
+                </div>
+
+                <!-- Detection Message -->
+
+                <p
+                    id="detectMessage"
+                    class="camera-note"
+                    aria-live="polite"
+                    data-ar="شغّل الكاميرا أولاً، ثم ابدأ التحليل لإرسال لقطات متتابعة إلى نموذج YOLO."
+                    data-en="Start the camera, then start detection to send consecutive frames to the YOLO model."
+                >
+                    شغّل الكاميرا أولاً، ثم ابدأ التحليل لإرسال لقطات متتابعة إلى نموذج YOLO.
+                </p>
+
+                <!-- Detection Results -->
+
                 <div class="analysis-result">
-                    <canvas id="resultCanvas" hidden></canvas>
-                    <ul id="results" class="detection-results"></ul>
+                    <ul
+                        id="results"
+                        class="detection-results"
+                    ></ul>
                 </div>
+
+                <p
+                    class="camera-note"
+                    data-ar="ملاحظة: التحليل يتم على لقطات متتابعة كل فترة قصيرة، وليس معالجة فيديو بمعدل 30 إطارًا في الثانية."
+                    data-en="Note: Detection runs on periodic frames, not full 30 FPS video processing."
+                >
+                    ملاحظة: التحليل يتم على لقطات متتابعة كل فترة قصيرة، وليس معالجة فيديو بمعدل 30 إطارًا في الثانية.
+                </p>
+
             </div>
 
+            <!-- Camera Styles -->
+
+            <style>
+                .live-camera-screen {
+                    position: relative;
+                    overflow: hidden;
+                    aspect-ratio: 16 / 9;
+                    background: #061b27;
+                    min-height: 240px;
+                }
+
+                .live-camera-screen video {
+                    display: block;
+                    width: 100%;
+                    height: 100%;
+                    object-fit: contain;
+                    background: #061b27;
+                }
+
+                #detectionOverlay {
+                    position: absolute;
+                    inset: 0;
+                    width: 100%;
+                    height: 100%;
+                    pointer-events: none;
+                }
+
+                .camera-placeholder {
+                    position: absolute;
+                    inset: 0;
+                    display: flex;
+                    flex-direction: column;
+                    align-items: center;
+                    justify-content: center;
+                    gap: 10px;
+                    color: #fff;
+                    text-align: center;
+                    padding: 20px;
+                    background: linear-gradient(135deg, #082b3a, #0d5362);
+                }
+
+                .camera-placeholder[hidden] {
+                    display: none;
+                }
+
+                .camera-placeholder-icon {
+                    font-size: 42px;
+                }
+
+                .camera-placeholder span {
+                    font-size: 14px;
+                    opacity: .85;
+                }
+
+                .camera-controls {
+                    display: flex;
+                    flex-wrap: wrap;
+                    gap: 10px;
+                    margin-top: 16px;
+                }
+
+                .camera-controls button:disabled {
+                    opacity: .45;
+                    cursor: not-allowed;
+                }
+
+                .live-badge.camera-on {
+                    color: #b9ff5b;
+                }
+            </style>
+
+            <!-- ================================= -->
             <!-- Sensor Dashboard -->
+            <!-- ================================= -->
+
             <div class="sensor-dashboard" id="sensorDashboard">
+
                 <div class="sensor-heading">
+
                     <div>
-                        <span class="eyebrow" data-ar="قراءات مباشرة من قاعدة البيانات" data-en="Database Readings">قراءات مباشرة من قاعدة البيانات</span>
-                        <h3 data-ar="لوحة حساسات جودة المياه" data-en="Water Quality Sensor Dashboard">لوحة حساسات جودة المياه</h3>
+
+                        <span
+                            class="eyebrow"
+                            data-ar="قراءات مباشرة من قاعدة البيانات"
+                            data-en="Database Readings"
+                        >
+                            قراءات مباشرة من قاعدة البيانات
+                        </span>
+
+                        <h3
+                            data-ar="لوحة حساسات جودة المياه"
+                            data-en="Water Quality Sensor Dashboard"
+                        >
+                            لوحة حساسات جودة المياه
+                        </h3>
+
                     </div>
-                    <span id="connectionStatus" class="connection-status">جاري الاتصال...</span>
+
+                    <span
+                        id="connectionStatus"
+                        class="connection-status"
+                    >
+                        جاري الاتصال...
+                    </span>
+
                 </div>
 
                 <div class="sensor-grid">
+
+                    <!-- TDS -->
+
                     <div class="sensor-card">
+
                         <span class="sensor-icon">🧪</span>
+
                         <p>TDS</p>
+
                         <strong id="tdsValue">--</strong>
+
                         <small>PPM</small>
+
                     </div>
+
+                    <!-- Turbidity -->
+
                     <div class="sensor-card">
+
                         <span class="sensor-icon">💧</span>
-                        <p data-ar="العكارة" data-en="Turbidity">العكارة</p>
+
+                        <p
+                            data-ar="العكارة"
+                            data-en="Turbidity"
+                        >
+                            العكارة
+                        </p>
+
                         <strong id="turbidityValue">--</strong>
+
                         <small>NTU</small>
+
                     </div>
+
+                    <!-- Temperature -->
+
                     <div class="sensor-card">
+
                         <span class="sensor-icon">🌡️</span>
-                        <p data-ar="درجة الحرارة" data-en="Temperature">درجة الحرارة</p>
+
+                        <p
+                            data-ar="درجة الحرارة"
+                            data-en="Temperature"
+                        >
+                            درجة الحرارة
+                        </p>
+
                         <strong id="temperatureValue">--</strong>
+
                         <small>°C</small>
+
                     </div>
+
+                    <!-- pH -->
+
                     <div class="sensor-card">
+
                         <span class="sensor-icon">⚗️</span>
+
                         <p>pH</p>
+
                         <strong id="phValue">--</strong>
+
                         <small>pH</small>
+
                     </div>
+
                 </div>
 
                 <div class="sensor-update">
-                    <span data-ar="آخر تحديث:" data-en="Last update:">آخر تحديث:</span>
+
+                    <span
+                        data-ar="آخر تحديث:"
+                        data-en="Last update:"
+                    >
+                        آخر تحديث:
+                    </span>
+
                     <span id="lastUpdate">--</span>
+
                 </div>
-                <p id="sensorMessage" class="sensor-message" aria-live="polite">جاري تحميل القراءات...</p>
+
+                <p
+                    id="sensorMessage"
+                    class="sensor-message"
+                    aria-live="polite"
+                >
+                    جاري تحميل القراءات...
+                </p>
+
             </div>
+
         </section>
+
+        <!-- ================================= -->
+        <!-- Mission -->
+        <!-- ================================= -->
 
         <section class="mission-section">
+
             <div class="mission-content">
-                <span class="eyebrow" data-ar="هدفنا" data-en="Our Mission">هدفنا</span>
-                <h2 data-ar="تقنية اليوم من أجل <span>بحار الغد</span>" data-en="Today's Technology for <span>Tomorrow's Oceans</span>">تقنية اليوم من أجل <span>بحار الغد</span></h2>
-                <p data-ar="نسعى إلى توظيف التقنيات الحديثة لدعم حماية الحياة البحرية والمساهمة في بناء بيئة بحرية أكثر استدامة." data-en="We aim to use modern technology to support marine life protection and contribute to a more sustainable ocean environment.">نسعى إلى توظيف التقنيات الحديثة لدعم حماية الحياة البحرية والمساهمة في بناء بيئة بحرية أكثر استدامة.</p>
+
+                <span
+                    class="eyebrow"
+                    data-ar="هدفنا"
+                    data-en="Our Mission"
+                >
+                    هدفنا
+                </span>
+
+                <h2
+                    data-ar="تقنية اليوم من أجل <span>بحار الغد</span>"
+                    data-en="Today's Technology for <span>Tomorrow's Oceans</span>"
+                >
+                    تقنية اليوم من أجل <span>بحار الغد</span>
+                </h2>
+
+                <p
+                    data-ar="نسعى إلى توظيف التقنيات الحديثة لدعم حماية الحياة البحرية والمساهمة في بناء بيئة بحرية أكثر استدامة."
+                    data-en="We aim to use modern technology to support marine life protection and contribute to a more sustainable ocean environment."
+                >
+                    نسعى إلى توظيف التقنيات الحديثة لدعم حماية الحياة البحرية والمساهمة في بناء بيئة بحرية أكثر استدامة.
+                </p>
+
             </div>
+
             <div class="mission-symbol">🐬</div>
+
         </section>
+
+        <!-- ================================= -->
+        <!-- Contact -->
+        <!-- ================================= -->
 
         <section class="section contact-section" id="contact">
+
             <div class="section-heading">
-                <span class="eyebrow" data-ar="تواصل معنا" data-en="Contact Us">تواصل معنا</span>
-                <h2 data-ar="لنحافظ على بحارنا معًا" data-en="Let's Protect Our Oceans Together">لنحافظ على بحارنا معًا</h2>
-                <p data-ar="SEA GUARD AI — تقنية ذكية لمستقبل بحري أنظف." data-en="SEA GUARD AI — Smart technology for a cleaner marine future.">SEA GUARD AI — تقنية ذكية لمستقبل بحري أنظف.</p>
+
+                <span
+                    class="eyebrow"
+                    data-ar="تواصل معنا"
+                    data-en="Contact Us"
+                >
+                    تواصل معنا
+                </span>
+
+                <h2
+                    data-ar="لنحافظ على بحارنا معًا"
+                    data-en="Let's Protect Our Oceans Together"
+                >
+                    لنحافظ على بحارنا معًا
+                </h2>
+
+                <p
+                    data-ar="SEA GUARD AI — تقنية ذكية لمستقبل بحري أنظف."
+                    data-en="SEA GUARD AI — Smart technology for a cleaner marine future."
+                >
+                    SEA GUARD AI — تقنية ذكية لمستقبل بحري أنظف.
+                </p>
+
             </div>
+
         </section>
+
     </main>
 
+    <!-- ================================= -->
+    <!-- Footer -->
+    <!-- ================================= -->
+
     <footer class="footer">
-        <a class="logo" href="#home">🌊 SEA GUARD AI</a>
-        <p>© 2026 SEA GUARD AI. <span data-ar="جميع الحقوق محفوظة." data-en="All rights reserved.">جميع الحقوق محفوظة.</span></p>
+
+        <a class="logo" href="#home">
+            🌊 SEA GUARD AI
+        </a>
+
+        <p>
+            © 2026 SEA GUARD AI.
+            <span
+                data-ar="جميع الحقوق محفوظة."
+                data-en="All rights reserved."
+            >
+                جميع الحقوق محفوظة.
+            </span>
+        </p>
+
     </footer>
 
-    <script src="app.js?v=3"></script>
+    <script src="app.js?v=4"></script>
+
 </body>
 </html>
