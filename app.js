@@ -1,22 +1,26 @@
-```javascript
 // =====================================
-// SEA GUARD AI - Complete Frontend
+// SEA GUARD AI - Live Camera Frontend
 // Supabase + YOLO + GPS + Arabic/English
 // =====================================
 
-// YOLO Backend (Modal)
 const BACKEND_URL = "https://vxli22--sea-guard-ai-api.us-east.modal.run";
-
-// Supabase
 const SUPABASE_URL = "https://rxqabdaoqqrhfpeklvck.supabase.co";
 const SUPABASE_KEY = "sb_publishable_luzFlnKSzkIuvKSXqVqbKg_87ZEzc_W";
 const STORAGE_BUCKET = "sea-guard-images";
 
-// =====================================
-// Language Settings
-// =====================================
-
 let lang = "ar";
+let cameraStream = null;
+let detectionRunning = false;
+let detectionTimer = null;
+let detectionBusy = false;
+let lastSavedAt = 0;
+
+const DETECTION_INTERVAL_MS = 1600;
+const SAVE_COOLDOWN_MS = 15000;
+
+// =====================================
+// Language
+// =====================================
 
 function applyLanguage() {
   document.documentElement.lang = lang;
@@ -26,11 +30,8 @@ function applyLanguage() {
     el.innerHTML = el.dataset[lang];
   });
 
-  const langBtn = document.getElementById("langBtn");
-
-  if (langBtn) {
-    langBtn.textContent = lang === "ar" ? "EN" : "AR";
-  }
+  const button = document.getElementById("langBtn");
+  if (button) button.textContent = lang === "ar" ? "EN" : "AR";
 }
 
 const langBtn = document.getElementById("langBtn");
@@ -108,10 +109,7 @@ async function refreshSensors() {
 
     Object.entries(fields).forEach(([key, id]) => {
       const element = document.getElementById(id);
-
-      if (element) {
-        element.textContent = data[key] ?? "--";
-      }
+      if (element) element.textContent = data[key] ?? "--";
     });
 
     const updated = document.getElementById("lastUpdate");
@@ -147,35 +145,35 @@ async function refreshSensors() {
   }
 }
 
-// تحديث القراءات كل 10 ثوانٍ
 refreshSensors();
 setInterval(refreshSensors, 10000);
 
 // =====================================
-// Supabase - Save Detection
+// Supabase - Save Positive Detections
 // =====================================
 
-async function saveDetection(file, data) {
+async function saveDetection(blob, data) {
   const detections = Array.isArray(data.detections)
     ? data.detections
     : [];
 
   const count = Number(data.count ?? detections.length);
 
-  // اسم آمن للصورة
-  const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
-  const imagePath = `detections/${Date.now()}-${safeName}`;
+  if (count <= 0) {
+    return { skipped: true };
+  }
 
-  // 1. رفع الصورة إلى Supabase Storage
+  const imagePath = `detections/live-${Date.now()}.jpg`;
+
   const uploadResponse = await fetch(
     `${SUPABASE_URL}/storage/v1/object/${STORAGE_BUCKET}/${imagePath}`,
     {
       method: "POST",
       headers: supabaseHeaders({
-        "Content-Type": file.type || "application/octet-stream",
+        "Content-Type": "image/jpeg",
         "x-upsert": "false"
       }),
-      body: file
+      body: blob
     }
   );
 
@@ -185,7 +183,6 @@ async function saveDetection(file, data) {
     );
   }
 
-  // 2. حساب متوسط الثقة
   const averageConfidence = detections.length
     ? detections.reduce(
         (sum, item) => sum + Number(item.confidence || 0),
@@ -193,43 +190,26 @@ async function saveDetection(file, data) {
       ) / detections.length
     : 0;
 
-  // 3. جميع الاكتشافات باسم واحد فقط
-  const detectedClasses = detections.length > 0
-    ? ["litter"]
-    : [];
+  const pollutionLevel =
+    count <= 3 ? "Low" :
+    count <= 7 ? "Medium" :
+    "High";
 
-  console.log("detected_classes:", detectedClasses);
-
-  // 4. تحديد مستوى التلوث
-  let pollutionLevel = "None";
-
-  if (count > 0 && count <= 3) {
-    pollutionLevel = "Low";
-  } else if (count > 3 && count <= 7) {
-    pollutionLevel = "Medium";
-  } else if (count > 7) {
-    pollutionLevel = "High";
-  }
-
-  // 5. تجهيز بيانات قاعدة البيانات
   const record = {
     image_path: imagePath,
     objects_count: count,
-    detected_classes: detectedClasses,
+    detected_classes: ["litter"],
     confidence: Number(averageConfidence.toFixed(4)),
     pollution_level: pollutionLevel
   };
 
-  console.log("Supabase insert payload:", record);
-
-  // 6. حفظ البيانات في جدول detections
   const saveResponse = await fetch(
     `${SUPABASE_URL}/rest/v1/detections`,
     {
       method: "POST",
       headers: supabaseHeaders({
         "Content-Type": "application/json",
-        "Prefer": "return=minimal"
+        Prefer: "return=minimal"
       }),
       body: JSON.stringify(record)
     }
@@ -241,8 +221,6 @@ async function saveDetection(file, data) {
     );
   }
 
-  console.log("Detection saved successfully:", record);
-
   return {
     imagePath,
     count,
@@ -251,218 +229,549 @@ async function saveDetection(file, data) {
 }
 
 // =====================================
-// YOLO - Image Detection (Modal)
+// Live Camera Elements
 // =====================================
 
-const detectForm = document.getElementById("detectForm");
+const video = document.getElementById("cameraVideo");
+const captureCanvas = document.getElementById("cameraCaptureCanvas");
+const overlay = document.getElementById("detectionOverlay");
 
-if (detectForm) {
-  detectForm.addEventListener("submit", async (event) => {
-    event.preventDefault();
+const startCameraBtn = document.getElementById("startCameraBtn");
+const stopCameraBtn = document.getElementById("stopCameraBtn");
+const startDetectionBtn = document.getElementById("startDetectionBtn");
+const stopDetectionBtn = document.getElementById("stopDetectionBtn");
 
-    const input = document.getElementById("imageInput");
-    const file = input && input.files ? input.files[0] : null;
+const detectMessage = document.getElementById("detectMessage");
+const resultsList = document.getElementById("results");
 
-    const message = document.getElementById("detectMessage");
-    const canvas = document.getElementById("resultCanvas");
-    const list = document.getElementById("results");
-    const button = document.getElementById("analyzeBtn");
+const cameraPlaceholder = document.getElementById("cameraPlaceholder");
+const cameraLiveBadge = document.getElementById("cameraLiveBadge");
+const cameraResolution = document.getElementById("cameraResolution");
 
-    if (!file) {
-      if (message) {
-        message.textContent = lang === "ar"
-          ? "اختر صورة أولاً."
-          : "Please select an image first.";
+function setDetectMessage(ar, en) {
+  if (detectMessage) {
+    detectMessage.textContent = lang === "ar" ? ar : en;
+  }
+}
+
+function updateCameraButtons() {
+  const cameraOn = Boolean(cameraStream);
+
+  if (startCameraBtn) startCameraBtn.disabled = cameraOn;
+  if (stopCameraBtn) stopCameraBtn.disabled = !cameraOn;
+
+  if (startDetectionBtn) {
+    startDetectionBtn.disabled = !cameraOn || detectionRunning;
+  }
+
+  if (stopDetectionBtn) {
+    stopDetectionBtn.disabled = !detectionRunning;
+  }
+}
+
+// =====================================
+// Start Camera
+// =====================================
+
+async function startCamera() {
+  if (!navigator.mediaDevices?.getUserMedia) {
+    setDetectMessage(
+      "المتصفح لا يدعم تشغيل الكاميرا. افتح الموقع عبر HTTPS أو localhost.",
+      "Camera access is unavailable. Open the site over HTTPS or localhost."
+    );
+    return;
+  }
+
+  startCameraBtn.disabled = true;
+
+  setDetectMessage(
+    "جارٍ طلب إذن تشغيل الكاميرا...",
+    "Requesting camera permission..."
+  );
+
+  const options = [
+    {
+      video: {
+        width: { ideal: 2560 },
+        height: { ideal: 1440 },
+        frameRate: { ideal: 30 }
+      },
+      audio: false
+    },
+    {
+      video: {
+        width: { ideal: 1920 },
+        height: { ideal: 1080 },
+        frameRate: { ideal: 30 }
+      },
+      audio: false
+    },
+    {
+      video: true,
+      audio: false
+    }
+  ];
+
+  let lastError;
+
+  for (const constraints of options) {
+    try {
+      cameraStream = await navigator.mediaDevices.getUserMedia(
+        constraints
+      );
+      break;
+    } catch (error) {
+      lastError = error;
+
+      if (
+        error.name === "NotAllowedError" ||
+        error.name === "NotFoundError"
+      ) {
+        break;
       }
+    }
+  }
+
+  if (!cameraStream) {
+    console.error("Camera error:", lastError);
+
+    startCameraBtn.disabled = false;
+
+    const reason = lastError?.name || "UnknownError";
+
+    setDetectMessage(
+      reason === "NotAllowedError"
+        ? "لم تسمح للمتصفح باستخدام الكاميرا. فعّل إذن الكاميرا من إعدادات الموقع."
+        : reason === "NotFoundError"
+          ? "لم يتم العثور على كاميرا متصلة بالجهاز."
+          : `تعذر تشغيل الكاميرا: ${lastError?.message || reason}`,
+
+      reason === "NotAllowedError"
+        ? "Camera permission was denied. Allow camera access in site settings."
+        : reason === "NotFoundError"
+          ? "No camera was found on this device."
+          : `Could not start camera: ${lastError?.message || reason}`
+    );
+
+    return;
+  }
+
+  video.srcObject = cameraStream;
+
+  try {
+    await video.play();
+  } catch (error) {
+    console.warn("Video play:", error);
+  }
+
+  cameraPlaceholder.hidden = true;
+
+  const track = cameraStream.getVideoTracks()[0];
+  const settings = track?.getSettings?.() || {};
+
+  if (cameraResolution) {
+    cameraResolution.textContent =
+      `LIVE CAMERA · ${settings.width || "?"} × ${settings.height || "?"}`;
+  }
+
+  if (cameraLiveBadge) {
+    cameraLiveBadge.innerHTML = "<i></i> LIVE";
+    cameraLiveBadge.classList.add("camera-on");
+  }
+
+  setDetectMessage(
+    "الكاميرا تعمل الآن. اضغط بدء التحليل المباشر لتشغيل YOLO.",
+    "Camera is running. Press Start Live Detection to run YOLO."
+  );
+
+  updateCameraButtons();
+}
+
+// =====================================
+// Stop Detection
+// =====================================
+
+function stopDetection() {
+  detectionRunning = false;
+
+  if (detectionTimer) {
+    clearTimeout(detectionTimer);
+  }
+
+  detectionTimer = null;
+  detectionBusy = false;
+
+  if (overlay) {
+    const ctx = overlay.getContext("2d");
+    ctx.clearRect(0, 0, overlay.width, overlay.height);
+  }
+
+  updateCameraButtons();
+}
+
+// =====================================
+// Stop Camera
+// =====================================
+
+function stopCamera() {
+  stopDetection();
+
+  if (cameraStream) {
+    cameraStream.getTracks().forEach(track => track.stop());
+    cameraStream = null;
+  }
+
+  if (video) {
+    video.pause();
+    video.srcObject = null;
+  }
+
+  if (cameraPlaceholder) {
+    cameraPlaceholder.hidden = false;
+  }
+
+  if (cameraLiveBadge) {
+    cameraLiveBadge.innerHTML = "<i></i> CAMERA OFF";
+    cameraLiveBadge.classList.remove("camera-on");
+  }
+
+  if (cameraResolution) {
+    cameraResolution.textContent = "LIVE CAMERA · READY";
+  }
+
+  updateCameraButtons();
+
+  setDetectMessage(
+    "تم إيقاف الكاميرا.",
+    "Camera stopped."
+  );
+}
+
+// =====================================
+// Draw YOLO Detection Boxes
+// =====================================
+
+function drawDetections(data, frameWidth, frameHeight) {
+  if (!overlay || !video) return;
+
+  const width = video.videoWidth || frameWidth;
+  const height = video.videoHeight || frameHeight;
+
+  if (!width || !height) return;
+
+  overlay.width = width;
+  overlay.height = height;
+
+  const ctx = overlay.getContext("2d");
+
+  ctx.clearRect(0, 0, width, height);
+
+  const detections = Array.isArray(data.detections)
+    ? data.detections
+    : [];
+
+  detections.forEach(item => {
+    const box = item.xyxy || item.box;
+
+    if (!Array.isArray(box) || box.length < 4) return;
+
+    const [x1, y1, x2, y2] = box.map(Number);
+
+    if (![x1, y1, x2, y2].every(Number.isFinite)) {
       return;
     }
 
-    if (message) {
-      message.textContent = lang === "ar"
-        ? "جارٍ تحليل الصورة..."
-        : "Analyzing image...";
+    const lineWidth = Math.max(3, width / 500);
+
+    ctx.lineWidth = lineWidth;
+    ctx.strokeStyle = "#b9ff5b";
+    ctx.fillStyle = "#b9ff5b";
+
+    ctx.strokeRect(
+      x1,
+      y1,
+      x2 - x1,
+      y2 - y1
+    );
+
+    const label =
+      `LITTER ${(Number(item.confidence || 0) * 100).toFixed(1)}%`;
+
+    ctx.font = `bold ${Math.max(16, width / 90)}px Arial`;
+
+    const labelHeight = Math.max(26, width / 65);
+    const labelWidth = ctx.measureText(label).width + 16;
+    const labelY = Math.max(0, y1 - labelHeight);
+
+    ctx.fillRect(
+      x1,
+      labelY,
+      labelWidth,
+      labelHeight
+    );
+
+    ctx.fillStyle = "#173c2a";
+
+    ctx.fillText(
+      label,
+      x1 + 8,
+      labelY + labelHeight * 0.72
+    );
+  });
+
+  if (resultsList) {
+    resultsList.innerHTML = "";
+
+    detections.forEach(item => {
+      const li = document.createElement("li");
+
+      li.textContent =
+        `LITTER — ${(Number(item.confidence || 0) * 100).toFixed(1)}%`;
+
+      resultsList.appendChild(li);
+    });
+
+    if (!detections.length) {
+      const li = document.createElement("li");
+
+      li.textContent = lang === "ar"
+        ? "لا توجد نفايات مكتشفة في آخر لقطة."
+        : "No waste detected in the latest frame.";
+
+      resultsList.appendChild(li);
     }
+  }
+}
 
-    if (list) list.innerHTML = "";
-    if (canvas) canvas.hidden = true;
-    if (button) button.disabled = true;
+// =====================================
+// Capture Camera Frame
+// =====================================
 
-    try {
-      // إرسال الصورة إلى Modal
-      const formData = new FormData();
-      formData.append("image", file);
+function captureFrame() {
+  if (
+    !video ||
+    !captureCanvas ||
+    !video.videoWidth ||
+    !video.videoHeight
+  ) {
+    return Promise.reject(
+      new Error("Video is not ready yet.")
+    );
+  }
 
-      const response = await fetch(BACKEND_URL + "/detect", {
-        method: "POST",
-        body: formData
-      });
+  captureCanvas.width = video.videoWidth;
+  captureCanvas.height = video.videoHeight;
 
-      const responseText = await response.text();
-      let data;
+  const ctx = captureCanvas.getContext("2d");
 
-      try {
-        data = JSON.parse(responseText);
-      } catch {
-        const preview = responseText
-          .replace(/<[^>]*>/g, " ")
-          .replace(/\s+/g, " ")
-          .trim()
-          .slice(0, 180);
+  ctx.drawImage(
+    video,
+    0,
+    0,
+    captureCanvas.width,
+    captureCanvas.height
+  );
 
-        throw new Error(
-          `الخادم أعاد صفحة بدل JSON (HTTP ${response.status}). ${preview || "استجابة فارغة"}`
-        );
-      }
-
-      if (!response.ok || !data.ok) {
-        throw new Error(
-          data.detail ||
-          data.error ||
-          `HTTP ${response.status}: AI request failed`
-        );
-      }
-
-      // حفظ النتائج في Supabase
-      let saved = false;
-      let saveError = "";
-
-      if (message) {
-        message.textContent = lang === "ar"
-          ? "اكتمل التحليل، جارٍ حفظ النتائج..."
-          : "Analysis complete. Saving results...";
-      }
-
-      try {
-        await saveDetection(file, data);
-        saved = true;
-      } catch (error) {
-        console.error("Detection save error:", error);
-        saveError = error.message;
-      }
-
-      // عرض الصورة ونتائج YOLO
-      const image = new Image();
-      const objectUrl = URL.createObjectURL(file);
-
-      image.onload = () => {
-        const maxWidth = 1000;
-        const scale = Math.min(1, maxWidth / image.naturalWidth);
-
-        canvas.width = Math.round(image.naturalWidth * scale);
-        canvas.height = Math.round(image.naturalHeight * scale);
-
-        const ctx = canvas.getContext("2d");
-
-        ctx.drawImage(
-          image,
-          0,
-          0,
-          canvas.width,
-          canvas.height
-        );
-
-        const detections = Array.isArray(data.detections)
-          ? data.detections
-          : [];
-
-        detections.forEach((item) => {
-          const box = item.xyxy || item.box;
-
-          if (!box || box.length < 4) return;
-
-          const [x1, y1, x2, y2] = box;
-
-          const sx = canvas.width / image.naturalWidth;
-          const sy = canvas.height / image.naturalHeight;
-
-          const x = x1 * sx;
-          const y = y1 * sy;
-          const width = (x2 - x1) * sx;
-          const height = (y2 - y1) * sy;
-
-          ctx.lineWidth = Math.max(2, canvas.width / 400);
-          ctx.strokeStyle = "#b9ff5b";
-          ctx.strokeRect(x, y, width, height);
-
-          // اسم موحد لجميع الأجسام
-          const label =
-            `LITTER ${(Number(item.confidence || 0) * 100).toFixed(1)}%`;
-
-          ctx.font = "bold 14px Arial";
-
-          const labelWidth = ctx.measureText(label).width + 12;
-
-          ctx.fillStyle = "#b9ff5b";
-          ctx.fillRect(
-            x,
-            Math.max(0, y - 24),
-            labelWidth,
-            24
+  return new Promise((resolve, reject) => {
+    captureCanvas.toBlob(
+      blob => {
+        if (blob) {
+          resolve(blob);
+        } else {
+          reject(
+            new Error("Could not capture camera frame.")
           );
-
-          ctx.fillStyle = "#173c2a";
-
-          ctx.fillText(
-            label,
-            x + 6,
-            Math.max(17, y - 7)
-          );
-
-          // قائمة النتائج: كلمة LITTER فقط
-          if (list) {
-            const li = document.createElement("li");
-
-            li.textContent =
-              `LITTER — ${(Number(item.confidence || 0) * 100).toFixed(1)}%`;
-
-            list.appendChild(li);
-          }
-        });
-
-        canvas.hidden = false;
-        URL.revokeObjectURL(objectUrl);
-
-        const count = data.count ?? detections.length;
-
-        if (message) {
-          if (saved) {
-            message.textContent = lang === "ar"
-              ? `اكتمل التحليل والحفظ بنجاح: ${count} جسم مكتشف.`
-              : `Analysis and saving completed: ${count} item(s) detected.`;
-          } else {
-            message.textContent = lang === "ar"
-              ? `اكتمل التحليل، لكن تعذر الحفظ في Supabase: ${saveError}`
-              : `Analysis completed, but saving to Supabase failed: ${saveError}`;
-          }
         }
-      };
-
-      image.onerror = () => {
-        URL.revokeObjectURL(objectUrl);
-
-        if (message) {
-          message.textContent = lang === "ar"
-            ? "تعذر عرض الصورة."
-            : "Could not display the image.";
-        }
-      };
-
-      image.src = objectUrl;
-
-    } catch (error) {
-      console.error("YOLO error:", error);
-
-      if (message) {
-        message.textContent =
-          (lang === "ar" ? "تعذر التحليل: " : "Analysis failed: ") +
-          error.message;
-      }
-
-    } finally {
-      if (button) button.disabled = false;
-    }
+      },
+      "image/jpeg",
+      0.82
+    );
   });
 }
+
+// =====================================
+// Send Frame to YOLO Backend
+// =====================================
+
+async function analyzeNextFrame() {
+  if (!detectionRunning || !cameraStream || detectionBusy) {
+    return;
+  }
+
+  detectionBusy = true;
+
+  try {
+    const blob = await captureFrame();
+
+    const formData = new FormData();
+
+    formData.append(
+      "image",
+      blob,
+      `live-${Date.now()}.jpg`
+    );
+
+    const response = await fetch(
+      BACKEND_URL + "/detect",
+      {
+        method: "POST",
+        body: formData
+      }
+    );
+
+    const responseText = await response.text();
+
+    let data;
+
+    try {
+      data = JSON.parse(responseText);
+    } catch {
+      throw new Error(
+        `الخادم أعاد استجابة غير متوقعة (HTTP ${response.status}).`
+      );
+    }
+
+    if (!response.ok || !data.ok) {
+      throw new Error(
+        data.detail ||
+        data.error ||
+        `HTTP ${response.status}: AI request failed`
+      );
+    }
+
+    const detections = Array.isArray(data.detections)
+      ? data.detections
+      : [];
+
+    const count = Number(
+      data.count ?? detections.length
+    );
+
+    drawDetections(
+      data,
+      captureCanvas.width,
+      captureCanvas.height
+    );
+
+    if (count > 0) {
+      setDetectMessage(
+        `تم اكتشاف ${count} جسم. جارٍ عرض نتائج YOLO المباشرة.`,
+        `${count} object(s) detected. Showing live YOLO results.`
+      );
+
+      if (Date.now() - lastSavedAt >= SAVE_COOLDOWN_MS) {
+        try {
+          await saveDetection(blob, data);
+
+          lastSavedAt = Date.now();
+
+          setDetectMessage(
+            `تم اكتشاف ${count} جسم وحفظ لقطة في قاعدة البيانات.`,
+            `${count} object(s) detected. A snapshot was saved to the database.`
+          );
+
+        } catch (saveError) {
+          console.error("Save detection error:", saveError);
+
+          setDetectMessage(
+            `تم الكشف، لكن تعذر الحفظ: ${saveError.message}`,
+            `Detection succeeded, but saving failed: ${saveError.message}`
+          );
+        }
+      }
+
+    } else {
+      setDetectMessage(
+        "التحليل يعمل — لم يتم اكتشاف نفايات في آخر لقطة.",
+        "Detection is running — no waste found in the latest frame."
+      );
+    }
+
+  } catch (error) {
+    console.error("Live YOLO error:", error);
+
+    setDetectMessage(
+      `تعذر التحليل: ${error.message}`,
+      `Analysis failed: ${error.message}`
+    );
+
+  } finally {
+    detectionBusy = false;
+
+    if (detectionRunning) {
+      detectionTimer = setTimeout(
+        analyzeNextFrame,
+        DETECTION_INTERVAL_MS
+      );
+    }
+  }
+}
+
+// =====================================
+// Start Live Detection
+// =====================================
+
+function startDetection() {
+  if (!cameraStream) {
+    setDetectMessage(
+      "شغّل الكاميرا أولاً.",
+      "Start the camera first."
+    );
+    return;
+  }
+
+  if (detectionRunning) return;
+
+  detectionRunning = true;
+
+  if (resultsList) {
+    resultsList.innerHTML = "";
+  }
+
+  updateCameraButtons();
+
+  setDetectMessage(
+    "بدأ التحليل المباشر باستخدام YOLO...",
+    "Live YOLO detection started..."
+  );
+
+  analyzeNextFrame();
+}
+
+// =====================================
+// Camera Buttons
+// =====================================
+
+if (startCameraBtn) {
+  startCameraBtn.addEventListener("click", startCamera);
+}
+
+if (stopCameraBtn) {
+  stopCameraBtn.addEventListener("click", stopCamera);
+}
+
+if (startDetectionBtn) {
+  startDetectionBtn.addEventListener("click", startDetection);
+}
+
+if (stopDetectionBtn) {
+  stopDetectionBtn.addEventListener("click", () => {
+    stopDetection();
+
+    setDetectMessage(
+      "تم إيقاف التحليل المباشر. الكاميرا ما زالت تعمل.",
+      "Live detection stopped. The camera is still running."
+    );
+  });
+}
+
+updateCameraButtons();
+
+window.addEventListener("beforeunload", () => {
+  if (cameraStream) {
+    cameraStream.getTracks().forEach(track => track.stop());
+  }
+});
 
 // =====================================
 // GPS - Device Location
@@ -495,7 +804,7 @@ if (getLocationBtn) {
     getLocationBtn.disabled = true;
 
     navigator.geolocation.getCurrentPosition(
-      (position) => {
+      position => {
         const latitude = position.coords.latitude;
         const longitude = position.coords.longitude;
         const accuracy = Math.round(position.coords.accuracy);
@@ -530,7 +839,7 @@ if (getLocationBtn) {
         getLocationBtn.disabled = false;
       },
 
-      (error) => {
+      error => {
         const messages = lang === "ar"
           ? {
               1: "رفضت إذن الموقع. اسمح للموقع بالوصول إلى موقع الجهاز من إعدادات المتصفح.",
@@ -544,7 +853,8 @@ if (getLocationBtn) {
             };
 
         if (status) {
-          status.textContent = messages[error.code] ||
+          status.textContent =
+            messages[error.code] ||
             (lang === "ar"
               ? "حدث خطأ أثناء تحديد الموقع."
               : "An error occurred while getting location.");
@@ -561,4 +871,3 @@ if (getLocationBtn) {
     );
   });
 }
-```
