@@ -247,6 +247,32 @@ const resultsList = document.getElementById("results");
 const cameraPlaceholder = document.getElementById("cameraPlaceholder");
 const cameraLiveBadge = document.getElementById("cameraLiveBadge");
 const cameraResolution = document.getElementById("cameraResolution");
+const cameraSelect = document.getElementById("cameraSelect");
+
+async function refreshCameraList(activeDeviceId = "") {
+  if (!navigator.mediaDevices?.enumerateDevices || !cameraSelect) return;
+
+  try {
+    const devices = await navigator.mediaDevices.enumerateDevices();
+    const cameras = devices.filter((device) => device.kind === "videoinput");
+    const previousValue = activeDeviceId || cameraSelect.value;
+
+    cameraSelect.innerHTML = "";
+    cameras.forEach((camera, index) => {
+      const option = document.createElement("option");
+      option.value = camera.deviceId;
+      option.textContent = camera.label || `Camera ${index + 1}`;
+      cameraSelect.appendChild(option);
+    });
+
+    if (previousValue && cameras.some((camera) => camera.deviceId === previousValue)) {
+      cameraSelect.value = previousValue;
+    }
+    cameraSelect.disabled = cameras.length < 2;
+  } catch (error) {
+    console.warn("Could not list cameras:", error);
+  }
+}
 
 function setDetectMessage(ar, en) {
   if (detectMessage) {
@@ -289,9 +315,11 @@ async function startCamera() {
     "Requesting camera permission..."
   );
 
+  const selectedDeviceId = cameraSelect?.value || "";
   const options = [
     {
       video: {
+        ...(selectedDeviceId ? { deviceId: { exact: selectedDeviceId } } : {}),
         width: { ideal: 2560 },
         height: { ideal: 1440 },
         frameRate: { ideal: 30 }
@@ -368,6 +396,7 @@ async function startCamera() {
 
   const track = cameraStream.getVideoTracks()[0];
   const settings = track?.getSettings?.() || {};
+  await refreshCameraList(settings.deviceId || "");
 
   if (cameraResolution) {
     cameraResolution.textContent =
@@ -744,6 +773,17 @@ function startDetection() {
 
 if (startCameraBtn) {
   startCameraBtn.addEventListener("click", startCamera);
+}
+
+if (cameraSelect) {
+  cameraSelect.addEventListener("change", () => {
+    if (cameraStream) {
+      setDetectMessage(
+        "تم اختيار كاميرا أخرى. أوقف الكاميرا الحالية ثم شغّلها لتطبيق الاختيار.",
+        "Another camera is selected. Stop the current camera, then start it to apply the selection."
+      );
+    }
+  });
 }
 
 if (stopCameraBtn) {
