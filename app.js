@@ -1,3 +1,4 @@
+
 // =====================================
 // SEA GUARD AI - Live Camera Frontend
 // Supabase + YOLO + GPS + Arabic/English
@@ -5,7 +6,7 @@
 
 const BACKEND_URL = "https://vxli22--sea-guard-ai-api.us-east.modal.run";
 const SUPABASE_URL = "https://rxqabdaoqqrhfpeklvck.supabase.co";
-const SUPABASE_KEY = "sb_publishable_luzFlnKSzkIuvKSXqVvbKg_87ZEzc_W";
+const SUPABASE_KEY = "sb_publishable_luzFlnKSzkIuvKSXqVqbKg_87ZEzc_W";
 const STORAGE_BUCKET = "sea-guard-images";
 
 let lang = "ar";
@@ -47,13 +48,12 @@ if (langBtn) {
 applyLanguage();
 
 // =====================================
-// Supabase Headers
+// Supabase Headers - Fixed
 // =====================================
 
 function supabaseHeaders(extra = {}) {
   return {
     apikey: SUPABASE_KEY,
-    Authorization: "Bearer " + SUPABASE_KEY,
     ...extra
   };
 }
@@ -258,6 +258,7 @@ async function refreshCameraList(activeDeviceId = "") {
     const previousValue = activeDeviceId || cameraSelect.value;
 
     cameraSelect.innerHTML = "";
+
     cameras.forEach((camera, index) => {
       const option = document.createElement("option");
       option.value = camera.deviceId;
@@ -265,10 +266,15 @@ async function refreshCameraList(activeDeviceId = "") {
       cameraSelect.appendChild(option);
     });
 
-    if (previousValue && cameras.some((camera) => camera.deviceId === previousValue)) {
+    if (
+      previousValue &&
+      cameras.some((camera) => camera.deviceId === previousValue)
+    ) {
       cameraSelect.value = previousValue;
     }
+
     cameraSelect.disabled = cameras.length < 2;
+
   } catch (error) {
     console.warn("Could not list cameras:", error);
   }
@@ -316,10 +322,13 @@ async function startCamera() {
   );
 
   const selectedDeviceId = cameraSelect?.value || "";
+
   const options = [
     {
       video: {
-        ...(selectedDeviceId ? { deviceId: { exact: selectedDeviceId } } : {}),
+        ...(selectedDeviceId
+          ? { deviceId: { exact: selectedDeviceId } }
+          : {}),
         width: { ideal: 2560 },
         height: { ideal: 1440 },
         frameRate: { ideal: 30 }
@@ -348,6 +357,7 @@ async function startCamera() {
         constraints
       );
       break;
+
     } catch (error) {
       lastError = error;
 
@@ -396,6 +406,7 @@ async function startCamera() {
 
   const track = cameraStream.getVideoTracks()[0];
   const settings = track?.getSettings?.() || {};
+
   await refreshCameraList(settings.deviceId || "");
 
   if (cameraResolution) {
@@ -415,6 +426,7 @@ async function startCamera() {
 
   updateCameraButtons();
 }
+
 // =====================================
 // Stop Detection
 // =====================================
@@ -734,6 +746,7 @@ async function analyzeNextFrame() {
     }
   }
 }
+
 // =====================================
 // Start Live Detection
 // =====================================
