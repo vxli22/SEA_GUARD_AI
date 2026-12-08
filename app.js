@@ -5,7 +5,7 @@
 
 const BACKEND_URL = "https://vxli22--sea-guard-ai-api.us-east.modal.run";
 const SUPABASE_URL = "https://rxqabdaoqqrhfpeklvck.supabase.co";
-const SUPABASE_KEY = "sb_publishable_luzFlnKSzkIuvKSXqVqbKg_87ZEzc_W";
+const SUPABASE_KEY = "sb_publishable_luzFlnKSzkIuvKSXqVvbKg_87ZEzc_W";
 const STORAGE_BUCKET = "sea-guard-images";
 
 let lang = "ar";
@@ -415,7 +415,6 @@ async function startCamera() {
 
   updateCameraButtons();
 }
-
 // =====================================
 // Stop Detection
 // =====================================
@@ -524,7 +523,7 @@ function drawDetections(data, frameWidth, frameHeight) {
     );
 
     const label =
-      `LITTER ${(Number(item.confidence || 0) * 100).toFixed(1)}%`;
+      `MARINE WASTE ${(Number(item.confidence || 0) * 100).toFixed(1)}%`;
 
     ctx.font = `bold ${Math.max(16, width / 90)}px Arial`;
 
@@ -555,7 +554,7 @@ function drawDetections(data, frameWidth, frameHeight) {
       const li = document.createElement("li");
 
       li.textContent =
-        `LITTER — ${(Number(item.confidence || 0) * 100).toFixed(1)}%`;
+        `MARINE WASTE — ${(Number(item.confidence || 0) * 100).toFixed(1)}%`;
 
       resultsList.appendChild(li);
     });
@@ -735,7 +734,6 @@ async function analyzeNextFrame() {
     }
   }
 }
-
 // =====================================
 // Start Live Detection
 // =====================================
