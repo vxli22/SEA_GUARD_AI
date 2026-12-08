@@ -48,12 +48,13 @@ if (langBtn) {
 applyLanguage();
 
 // =====================================
-// Supabase Headers - Fixed
+// Supabase Headers - Original Version
 // =====================================
 
 function supabaseHeaders(extra = {}) {
   return {
     apikey: SUPABASE_KEY,
+    Authorization: "Bearer " + SUPABASE_KEY,
     ...extra
   };
 }
