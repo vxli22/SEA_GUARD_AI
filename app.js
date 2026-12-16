@@ -126,7 +126,10 @@ async function startCamera(facingMode = currentFacingMode) {
   const video = $("cameraVideo");
 
   if (!video) {
-    alert(message("لم يتم العثور على عنصر الكاميرا.", "Camera video element not found."));
+    alert(message(
+      "لم يتم العثور على عنصر الكاميرا.",
+      "Camera video element not found."
+    ));
     return false;
   }
 
@@ -169,13 +172,17 @@ async function startCamera(facingMode = currentFacingMode) {
     const settings = track?.getSettings?.();
 
     if (settings?.width && settings?.height) {
-      setText("cameraResolution", `${settings.width} × ${settings.height}`);
+      setText(
+        "cameraResolution",
+        `${settings.width} × ${settings.height}`
+      );
     }
 
     updateCameraButton();
     updateCameraUI(true);
 
     console.log("Camera started:", facingMode);
+
     return true;
 
   } catch (error) {
@@ -209,13 +216,14 @@ async function switchCamera() {
   try {
     stopDetection();
 
-    // Wait for any active detection request
     while (detectionBusy) {
       await new Promise(resolve => setTimeout(resolve, 100));
     }
 
     const nextMode =
-      currentFacingMode === "environment" ? "user" : "environment";
+      currentFacingMode === "environment"
+        ? "user"
+        : "environment";
 
     const success = await startCamera(nextMode);
 
@@ -230,7 +238,10 @@ async function switchCamera() {
 
     setText(
       "detectMessage",
-      message("تم تبديل الكاميرا بنجاح.", "Camera switched successfully.")
+      message(
+        "تم تبديل الكاميرا بنجاح.",
+        "Camera switched successfully."
+      )
     );
 
   } finally {
@@ -260,10 +271,7 @@ function stopCamera() {
 
   updateCameraUI(false);
 
-  setText(
-    "cameraResolution",
-    "LIVE CAMERA · READY"
-  );
+  setText("cameraResolution", "LIVE CAMERA · READY");
 
   setText(
     "detectMessage",
@@ -331,21 +339,57 @@ async function detectFrame() {
       canvas.toBlob(resolve, "image/jpeg", 0.85);
     });
 
-    if (!blob) return;
-
-    const formData = new FormData();
-    formData.append("file", blob, "camera.jpg");
-
-    const response = await fetch(`${BACKEND_URL}/detect`, {
-      method: "POST",
-      body: formData
-    });
-
-    if (!response.ok) {
-      throw new Error("YOLO error: " + await response.text());
+    if (!blob) {
+      throw new Error("Could not create camera image.");
     }
 
-    const result = await response.json();
+    // =================================
+    // Send image to Modal
+    // Send both field names for compatibility
+    // =================================
+
+    const formData = new FormData();
+
+    formData.append("file", blob, "camera.jpg");
+    formData.append("image", blob, "camera.jpg");
+
+    console.log("Sending image to Modal:", blob.size);
+
+    const response = await fetch(
+      `${BACKEND_URL}/detect`,
+      {
+        method: "POST",
+        body: formData
+      }
+    );
+
+    // Read response safely
+    const responseText = await response.text();
+
+    let result;
+
+    try {
+      result = JSON.parse(responseText);
+    } catch {
+      throw new Error(
+        "Invalid Modal response: " + responseText
+      );
+    }
+
+    if (!response.ok) {
+      throw new Error(
+        `Modal HTTP ${response.status}: ` +
+        JSON.stringify(result)
+      );
+    }
+
+    if (result.ok === false) {
+      throw new Error(
+        result.error || "YOLO detection failed."
+      );
+    }
+
+    console.log("YOLO result:", result);
 
     displayDetectionResult(result);
 
@@ -362,8 +406,8 @@ async function detectFrame() {
     setText(
       "detectMessage",
       message(
-        "تعذر تنفيذ الكشف. تحقق من اتصال خادم Modal.",
-        "Detection failed. Check the Modal backend connection."
+        "فشل الكشف: " + error.message,
+        "Detection failed: " + error.message
       )
     );
 
@@ -372,8 +416,14 @@ async function detectFrame() {
   }
 }
 
+// =====================================
+// Display Detection Results
+// =====================================
+
 function displayDetectionResult(result) {
-  const count = Number(result.count ?? result.objects_count ?? 0);
+  const count = Number(
+    result.count ?? result.objects_count ?? 0
+  );
 
   const results = $("results");
 
@@ -381,6 +431,7 @@ function displayDetectionResult(result) {
     results.innerHTML = "";
 
     const item = document.createElement("li");
+
     item.textContent = message(
       `عدد الأجسام المكتشفة: ${count}`,
       `Detected objects: ${count}`
@@ -388,12 +439,20 @@ function displayDetectionResult(result) {
 
     results.appendChild(item);
 
-    const classes = result.detected_classes || result.classes || [];
+    const classes =
+      result.detected_classes ||
+      result.classes ||
+      [];
 
     if (Array.isArray(classes)) {
       classes.forEach(name => {
         const li = document.createElement("li");
-        li.textContent = name === "litter" ? "Marine Waste" : String(name);
+
+        li.textContent =
+          name === "litter"
+            ? "Marine Waste"
+            : String(name);
+
         results.appendChild(li);
       });
     }
@@ -413,6 +472,10 @@ function displayDetectionResult(result) {
   );
 }
 
+// =====================================
+// Start Detection
+// =====================================
+
 function startDetection() {
   if (!cameraStream || detectionRunning || cameraSwitching) return;
 
@@ -423,12 +486,23 @@ function startDetection() {
 
   setText(
     "detectMessage",
-    message("بدأ التحليل المباشر باستخدام YOLO...", "Live YOLO detection started...")
+    message(
+      "بدأ التحليل المباشر باستخدام YOLO...",
+      "Live YOLO detection started..."
+    )
   );
 
   detectFrame();
-  detectionTimer = setInterval(detectFrame, DETECTION_INTERVAL_MS);
+
+  detectionTimer = setInterval(
+    detectFrame,
+    DETECTION_INTERVAL_MS
+  );
 }
+
+// =====================================
+// Stop Detection
+// =====================================
 
 function stopDetection() {
   detectionRunning = false;
@@ -445,11 +519,17 @@ function stopDetection() {
 }
 
 if ($("startDetectionBtn")) {
-  $("startDetectionBtn").addEventListener("click", startDetection);
+  $("startDetectionBtn").addEventListener(
+    "click",
+    startDetection
+  );
 }
 
 if ($("stopDetectionBtn")) {
-  $("stopDetectionBtn").addEventListener("click", stopDetection);
+  $("stopDetectionBtn").addEventListener(
+    "click",
+    stopDetection
+  );
 }
 
 // =====================================
@@ -459,12 +539,22 @@ if ($("stopDetectionBtn")) {
 async function saveDetection(result) {
   try {
     const detections = result.detections || [];
-    const classes = result.detected_classes ||
+
+    const classes =
+      result.detected_classes ||
       result.classes ||
-      [...new Set(detections.map(item => item.class || item.name).filter(Boolean))];
+      [
+        ...new Set(
+          detections
+            .map(item => item.class || item.name)
+            .filter(Boolean)
+        )
+      ];
 
     const count = Number(
-      result.count ?? result.objects_count ?? detections.length ?? 0
+      result.count ??
+      result.objects_count ??
+      detections.length
     );
 
     const confidences = detections
@@ -479,7 +569,12 @@ async function saveDetection(result) {
       objects_count: count,
       detected_classes: Array.isArray(classes) ? classes : [],
       confidence: confidence,
-      pollution_level: count === 0 ? "Low" : count < 5 ? "Medium" : "High"
+      pollution_level:
+        count === 0
+          ? "Low"
+          : count < 5
+            ? "Medium"
+            : "High"
     };
 
     const response = await fetch(
@@ -557,7 +652,9 @@ async function refreshSensors() {
 
     Object.entries(fields).forEach(([key, id]) => {
       const element = $(id);
-      if (element) element.textContent = data[key] ?? "--";
+      if (element) {
+        element.textContent = data[key] ?? "--";
+      }
     });
 
     if ($("lastUpdate")) {
@@ -602,55 +699,72 @@ setInterval(refreshSensors, 10000);
 
 function getCurrentLocation() {
   if (!navigator.geolocation) {
-    setText("gpsStatus", message(
-      "المتصفح لا يدعم تحديد الموقع.",
-      "Geolocation is not supported."
-    ));
+    setText(
+      "gpsStatus",
+      message(
+        "المتصفح لا يدعم تحديد الموقع.",
+        "Geolocation is not supported."
+      )
+    );
     return;
   }
 
-  setText("gpsStatus", message(
-    "جاري تحديد الموقع...",
-    "Getting location..."
-  ));
+  setText(
+    "gpsStatus",
+    message(
+      "جاري تحديد الموقع...",
+      "Getting location..."
+    )
+  );
 
   navigator.geolocation.getCurrentPosition(
     position => {
       const lat = position.coords.latitude;
       const lon = position.coords.longitude;
 
-      setText("gpsStatus", message(
-        "تم تحديد الموقع بنجاح.",
-        "Location found successfully."
-      ));
+      setText(
+        "gpsStatus",
+        message(
+          "تم تحديد الموقع بنجاح.",
+          "Location found successfully."
+        )
+      );
 
       const coordinates = $("gpsCoordinates");
 
       if (coordinates) {
         coordinates.hidden = false;
-        coordinates.textContent = `${lat.toFixed(6)}, ${lon.toFixed(6)}`;
+        coordinates.textContent =
+          `${lat.toFixed(6)}, ${lon.toFixed(6)}`;
       }
 
       const map = $("gpsMap");
 
       if (map) {
         map.hidden = false;
-        map.src = `https://www.google.com/maps?q=${lat},${lon}&output=embed`;
+        map.src =
+          `https://www.google.com/maps?q=${lat},${lon}&output=embed`;
       }
 
-      setText("gpsBadge", message(
-        "تم تحديد الموقع",
-        "Location found"
-      ));
+      setText(
+        "gpsBadge",
+        message(
+          "تم تحديد الموقع",
+          "Location found"
+        )
+      );
     },
 
     error => {
       console.error("GPS error:", error);
 
-      setText("gpsStatus", message(
-        "تعذر تحديد الموقع. تحقق من صلاحيات الموقع.",
-        "Could not get location. Check location permissions."
-      ));
+      setText(
+        "gpsStatus",
+        message(
+          "تعذر تحديد الموقع. تحقق من صلاحيات الموقع.",
+          "Could not get location. Check location permissions."
+        )
+      );
     },
 
     {
@@ -662,7 +776,10 @@ function getCurrentLocation() {
 }
 
 if ($("getLocationBtn")) {
-  $("getLocationBtn").addEventListener("click", getCurrentLocation);
+  $("getLocationBtn").addEventListener(
+    "click",
+    getCurrentLocation
+  );
 }
 
 // =====================================
