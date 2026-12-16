@@ -546,8 +546,8 @@ async function detectFrame() {
 
     const formData = new FormData();
 
-    // Endpoint /detect expects field "file"
-    formData.append("file", blob, "camera.jpg");
+    // Modal FastAPI endpoint uses the form field "image"
+    formData.append("image", blob, "camera.jpg");
 
     const response = await fetch(`${BACKEND_URL}/detect`, {
       method: "POST",
@@ -564,10 +564,25 @@ async function detectFrame() {
       throw new Error(responseText || "Invalid backend response.");
     }
 
-    if (!response.ok) {
-      throw new Error(
-        result.error || result.detail || responseText
-      );
+    if (!response.ok || result.ok === false) {
+      const detail = result.detail ?? result.error ?? result.message ?? responseText;
+      const readableDetail = Array.isArray(detail)
+        ? detail.map(item => {
+            if (typeof item === "string") return item;
+            if (item && typeof item === "object") {
+              const field = Array.isArray(item.loc) ? item.loc.join(" → ") : "";
+              return [field, item.msg, item.type].filter(Boolean).join(": ");
+            }
+            return String(item);
+          }).join(" | ")
+        : (detail && typeof detail === "object"
+            ? JSON.stringify(detail)
+            : String(detail));
+      throw new Error(readableDetail || `HTTP ${response.status}: AI request failed`);
+    }
+
+    if (!Array.isArray(result.detections)) {
+      throw new Error("استجابة الخادم لا تحتوي على قائمة detections صالحة.");
     }
 
     displayDetectionResult(result);
