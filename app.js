@@ -12,8 +12,6 @@ const STORAGE_BUCKET = "sea-guard-images";
 
 let lang = "ar";
 let cameraStream = null;
-let cameraFacingMode = "environment";
-let cameraSwitching = false;
 let detectionRunning = false;
 let detectionTimer = null;
 let detectionBusy = false;
@@ -161,7 +159,6 @@ setInterval(refreshSensors, 10000);
 function updateCameraUI(isOn) {
   if ($("startCameraBtn")) $("startCameraBtn").disabled = isOn;
   if ($("stopCameraBtn")) $("stopCameraBtn").disabled = !isOn;
-  if ($("switchCameraBtn")) $("switchCameraBtn").disabled = !isOn || cameraSwitching;
   if ($("startDetectionBtn")) $("startDetectionBtn").disabled = !isOn;
   
   if ($("cameraPlaceholder")) {
@@ -202,7 +199,6 @@ async function startCamera() {
     // طلب إذن الكاميرا
     cameraStream = await navigator.mediaDevices.getUserMedia({
       video: {
-        facingMode: { ideal: cameraFacingMode },
         width: { ideal: 1280 },
         height: { ideal: 720 }
       },
@@ -252,81 +248,6 @@ async function startCamera() {
 
     setMessage(ar, en);
     updateCameraUI(false);
-  }
-}
-
-// =====================================
-// Switch Front / Rear Camera
-// =====================================
-
-async function switchCamera() {
-  if (!cameraStream || cameraSwitching) return;
-
-  cameraSwitching = true;
-  const previousMode = cameraFacingMode;
-  const nextMode = previousMode === "environment" ? "user" : "environment";
-  const video = $("cameraVideo");
-
-  if ($("switchCameraBtn")) $("switchCameraBtn").disabled = true;
-  setMessage("جاري تبديل الكاميرا...", "Switching camera...");
-
-  // أوقف الكاميرا الحالية قبل فتح الأخرى لتجنب تعليق الجهاز
-  cameraStream.getTracks().forEach(track => track.stop());
-  cameraStream = null;
-  if (video) video.srcObject = null;
-
-  try {
-    cameraFacingMode = nextMode;
-    cameraStream = await navigator.mediaDevices.getUserMedia({
-      video: {
-        facingMode: { ideal: cameraFacingMode },
-        width: { ideal: 1280 },
-        height: { ideal: 720 }
-      },
-      audio: false
-    });
-
-    video.srcObject = cameraStream;
-    video.muted = true;
-    video.playsInline = true;
-    await video.play();
-
-    updateCameraUI(true);
-    setMessage(
-      nextMode === "user" ? "تم التبديل إلى الكاميرا الأمامية." : "تم التبديل إلى الكاميرا الخلفية.",
-      nextMode === "user" ? "Switched to front camera." : "Switched to rear camera."
-    );
-  } catch (error) {
-    console.error("Camera switch error:", error);
-    cameraFacingMode = previousMode;
-    try {
-      cameraStream = await navigator.mediaDevices.getUserMedia({
-        video: {
-          facingMode: { ideal: previousMode },
-          width: { ideal: 1280 },
-          height: { ideal: 720 }
-        },
-        audio: false
-      });
-      video.srcObject = cameraStream;
-      await video.play();
-      updateCameraUI(true);
-      setMessage(
-        "ما قدرنا نبدّل الكاميرا؛ رجعنا للكاميرا السابقة.",
-        "Could not switch camera. Restored the previous camera."
-      );
-    } catch (restoreError) {
-      console.error("Camera restore error:", restoreError);
-      cameraStream = null;
-      updateCameraUI(false);
-      setMessage(
-        "تعذر تبديل الكاميرا وتشغيل السابقة. اضغط تشغيل الكاميرا مرة أخرى.",
-        "Camera switch failed. Press Start Camera to try again."
-      );
-    }
-  } finally {
-    cameraSwitching = false;
-    if ($("switchCameraBtn")) $("switchCameraBtn").disabled = !cameraStream;
   }
 }
 
@@ -752,10 +673,6 @@ if ($("startCameraBtn")) {
 
 if ($("stopCameraBtn")) {
   $("stopCameraBtn").addEventListener("click", stopCamera);
-}
-
-if ($("switchCameraBtn")) {
-  $("switchCameraBtn").addEventListener("click", switchCamera);
 }
 
 if ($("startDetectionBtn")) {
